@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frascos-mochila</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Gloria+Hallelujah&family=Permanent+Marker&family=Shadows+Into+Light&family=Indie+Flower&family=Patrick+Hand&family=Reenie+Beanie&family=Mynerve&family=Gochi+Hand&family=Caveat+Brush&family=Loved+by+the+King&family=Just+Another+Hand&family=Architects+Daughter&family=Schoolbell&family=Covered+By+Your+Grace&family=Kalam:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall:#F3F6F7; --wood:#585FA5; --wood-dark:#474D8C; --ink:#2B2748; --muted:#5A5878; --line:#CFD6E0;
+    --c1:#8FD5B7; --c2:#7ACBD0; --c3:#6394C0; --c4:#585FA5; --c5:#6C4F9A;
+  }
+  *{box-sizing:border-box}
+  .volver{display:inline-block;margin-bottom:14px;font:600 14px "DM Sans",sans-serif;color:var(--c4);text-decoration:none;padding:6px 0}
+  .volver:hover{text-decoration:underline}
+  .franja{height:8px;background:linear-gradient(90deg,var(--c1) 0 20%,var(--c2) 20% 40%,var(--c3) 40% 60%,var(--c4) 60% 80%,var(--c5) 80%)}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(ellipse at 50% 0%, #FAFCFC 0%, var(--wall) 60%, #E3E9EE 100%);
+    min-height:100vh; overflow-x:hidden;
+  }
+  header{max-width:1100px;margin:0 auto;padding:40px 24px 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  h1{font-family:"Crimson Pro",Georgia,serif;font-weight:600;font-size:clamp(40px,5.8vw,64px);margin:0;line-height:1.05;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:8px 0 0;font-size:15px;max-width:560px;line-height:1.5}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button.pill{
+    font:500 14px "DM Sans",sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:9px 16px;border-radius:999px;cursor:pointer;transition:background .2s, transform .1s;
+  }
+  button.pill:hover{background:#E4E5F2}
+  button.pill:active{transform:scale(.97)}
+  button.pill[aria-pressed="true"]{background:var(--c5);color:#fff;border-color:var(--c5)}
+
+  /* repisa */
+  .shelf-wrap{max-width:1100px;margin:30px auto 0;padding:0 24px}
+  .shelf{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:18px 26px;
+    padding:20px 10px 0;position:relative;
+  }
+  .plank{
+    height:22px;margin:0 -10px 46px;border-radius:3px;
+    background:linear-gradient(#D6D8EE,#BEC1E3 45%,#A3A8D6);border-bottom:3px solid var(--c4);
+    box-shadow:0 14px 22px -10px rgba(43,39,72,.45);
+  }
+  .jar{background:none;border:0;padding:0;cursor:pointer;position:relative;width:128px;height:280px;transition:transform .25s}
+  .jar:hover{transform:translateY(-6px)}
+  .jar:focus-visible{outline:2px dashed var(--ink);outline-offset:6px;border-radius:10px}
+  .jar svg{width:100%;height:100%;overflow:visible}
+  .jar .lid{transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:64px 66px}
+  .jar.open .lid{transform:translate(18px,-34px) rotate(24deg)}
+  .jar.wobble{animation:wobble .45s}
+  @keyframes wobble{25%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}100%{transform:rotate(0)}}
+  .hint{text-align:center;color:var(--muted);font-size:14px;margin:-26px 0 30px}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(30,27,46,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:20;backdrop-filter:blur(2px)}
+  .overlay.show{display:flex}
+  .overlay .stage{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:100%}
+  .overlay .row{display:flex;gap:10px}
+  .pop{animation:pop .75s cubic-bezier(.2,1.25,.4,1) both}
+  @keyframes pop{
+    0%{transform:translateY(40vh) scale(.06) rotate(-80deg);filter:brightness(.8)}
+    55%{transform:translateY(-10px) scale(.55) rotate(10deg)}
+    100%{transform:none}
+  }
+
+  /* papel */
+  .paper{position:relative;overflow:visible;flex:none}
+  .paper .sheet{position:absolute;inset:0}
+  .paper .txt{
+    position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;
+    padding:9% 11%;line-height:1.2;
+  }
+  .paper .tag{position:absolute;top:-10px;right:14%;z-index:2;font:600 12px "DM Sans",sans-serif;letter-spacing:.04em;color:#4a4036;
+    background:rgba(236,222,190,.92);padding:5px 12px;box-shadow:0 1px 2px rgba(0,0,0,.15);
+    clip-path:polygon(2% 0,98% 4%,100% 50%,97% 100%,3% 96%,0 50%)}
+  .paper .cinta{display:inline-block;width:4.2em;height:1em;vertical-align:middle;margin-right:.3em;
+    background:rgba(236,222,190,.97);box-shadow:0 1px 2px rgba(0,0,0,.2);clip-path:polygon(3% 0,97% 6%,100% 50%,96% 100%,2% 94%,0 50%)}
+  .origami{display:flex;flex-direction:column;align-items:center;color:#f3ede4;font-size:14px}
+  .origami p{margin:6px 0 0;opacity:.8}
+  .unfold{animation:unfold .9s cubic-bezier(.2,1.1,.4,1) both}
+  @keyframes unfold{0%{transform:scale(.35,.12) rotate(-8deg);opacity:.4}50%{transform:scale(.7,.9)}100%{transform:none;opacity:1}}
+  .paper .txt span{display:inline-block;margin-right:.32em}
+  /* desdoblar según el gesto */
+  .despliegue{animation:despliegue 1.5s cubic-bezier(.3,.9,.35,1) both;transform-origin:50% 50%}
+  @keyframes despliegue{
+    0%{transform:perspective(900px) scale(var(--sx),var(--sy)) rotate(-6deg);opacity:.6}
+    12%{transform:perspective(900px) scale(var(--sx),var(--sy)) rotate(-2deg);opacity:1}
+    45%{transform:perspective(900px) scale(1,var(--sy)) rotateY(-14deg)}
+    58%{transform:perspective(900px) scale(1,var(--sy)) rotateY(4deg)}
+    85%{transform:perspective(900px) scale(1,1) rotateX(10deg)}
+    100%{transform:none}
+  }
+  .desarrugar{animation:desarrugar 1.3s cubic-bezier(.25,.9,.35,1) both}
+  @keyframes desarrugar{
+    0%{transform:scale(.2) rotate(-40deg);filter:brightness(.8) contrast(1.2)}
+    30%{transform:scale(.45,.38) rotate(14deg) skewX(8deg)}
+    60%{transform:scale(.82,.74) rotate(-5deg) skewY(-3deg);filter:brightness(.95)}
+    100%{transform:none;filter:none}
+  }
+  .destriangular{animation:destriangular 1.4s cubic-bezier(.3,.9,.35,1) both}
+  @keyframes destriangular{
+    0%{transform:scale(.55) rotate(-10deg);clip-path:polygon(-20px -20px,calc(100% + 20px) -20px,calc(100% + 20px) -20px,-20px calc(100% + 20px))}
+    45%{transform:scale(1) rotate(0);clip-path:polygon(-20px -20px,calc(100% + 20px) -20px,calc(100% + 20px) -20px,-20px calc(100% + 20px))}
+    100%{transform:none;clip-path:polygon(-20px -20px,calc(100% + 20px) -20px,calc(100% + 20px) calc(100% + 20px),-20px calc(100% + 20px))}
+  }
+  .despliegue .txt,.desarrugar .txt,.destriangular .txt,.despliegue .tag,.desarrugar .tag,.destriangular .tag{animation:aparecer .5s ease 1.05s both}
+  @keyframes aparecer{from{opacity:0}to{opacity:1}}
+
+  /* todos */
+  .table{max-width:1200px;margin:10px auto 60px;padding:0 24px;display:none;flex-wrap:wrap;justify-content:center;gap:34px 30px}
+  .table.show{display:flex}
+  .table .paper{cursor:pointer;transition:transform .2s}
+  .table .paper:hover{transform:scale(1.04) rotate(0deg)!important}
+
+  .about{max-width:680px;margin:0 auto 50px;padding:0 24px;color:var(--muted);font-size:14px;line-height:1.6;display:none}
+  .about.show{display:block}
+  .about p{margin:0 0 10px}
+  .creditos{max-width:760px;margin:10px auto 40px;padding:18px 24px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
+  .creditos strong{color:var(--ink);font-weight:600}
+  .creditos em{font-style:italic}
+  .count{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="franja" aria-hidden="true"></div>
+
+<header>
+  <div>
+    <a class="volver" href="../index.html#emociones/lo-que-les-pesa-los">← Volver a Talleres por temas</a>
+    <h1>Lo que nos pesa, lo que nos importa</h1>
+    <p class="sub">Papelitos escritos en los talleres. Pincha un frasco y saca uno.</p>
+  </div>
+  <div class="controls">
+    <button class="pill" id="btnTodos" aria-pressed="false">Ver todos los papelitos</button>
+    <button class="pill" id="btnAbout" aria-pressed="false">Cómo se hizo</button>
+  </div>
+</header>
+
+<section class="about" id="about">
+  <p>Estos papeles corresponden a una actividad realizada dentro de un ciclo de talleres en el marco de mi investigación doctoral con un Liceo público de Santiago de Chile. La consigna era usar los frascos como metáfora/materia de aquello que les pesa, preocupa o importa. El trabajo se realizó de manera individual y no se puede rastrear quién escribió qué.</p>
+  <p>Para resguardar aún más el anonimato de mis colaboradores, cada vez que se saca un papelito, la página le asigna al azar una caligrafía, un color de tinta y una inclinación, por lo que el mismo texto nunca se ve igual dos veces. Lo que se mantiene es cómo cada papel fue tratado: si se arrugó, si se dobló con cuidado, y en qué material se escribió. Esos gestos materiales son parte de lo que se dice en cada papel.</p>
+  <p>Los frascos son dibujos que mezclan elementos con los que se decoraron los reales en los talleres. No hay relación entre un frasco y los papeles que salen de él. Al pincharlo, cada frasco entrega un papel sorteado del total.</p>
+  <p>Se eliminaron los cursos de manera que no se puede identificar si el papel corresponde a 8vo o 2do medio.</p>
+</section>
+
+<main id="vistaFrascos">
+  <div class="shelf-wrap">
+    <div class="shelf" id="shelf1"></div>
+    <div class="plank"></div>
+    <div class="shelf" id="shelf2"></div>
+    <div class="plank"></div>
+  </div>
+  <p class="hint"><span class="count" id="count"></span></p>
+</main>
+
+<section class="table" id="mesa"></section>
+
+<footer class="creditos">
+  <p>Papelitos escritos por estudiantes de 8° básico y 2° medio en los talleres del proyecto de tesis doctoral <em>Devenir hombres en la era postdigital: masculinidades, adolescencia y radicalización en América Latina</em>.</p>
+  <p><strong>Fernanda Rojas Müller</strong> · Doctorado en Antropología, Pontificia Universidad Católica de Chile</p>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Papelito">
+  <div class="stage">
+    <div id="slot"></div>
+    <div class="row">
+      <button class="pill" id="btnOtro">Sacar otro</button>
+      <button class="pill" id="btnCerrar">Guardar en el frasco</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   PAPELITOS
+   Un objeto por papel. Campos:
+   - texto:   lo que dice el papel (ya unificado). \n = salto de línea.
+              [nombre]  -> se tapa con una cinta (intervención de la investigadora)
+              [tachado] -> tachón de quien escribió
+   - curso:   "8° básico" | "2° medio" | "" (si no se sabe)
+   - soporte: "lustre" | "volante" | "reciclado" | "blanco" | "cuaderno"
+   - color:   color del papel lustre ("" si no se sabe; se sortea): blanco, azul, celeste, amarillo, rosado, verde-oscuro, rojo, negro, naranjo
+   - lado:    "blanco" (escrito por el reverso blanco) | "color" (escrito por el lado de color)
+   - gesto:   "doblado" | "triangular" | "rectangulo" | "doblado-dos" | "arrugado" | "arrugado-suave" | "liso"
+              | "origami-barco" | "origami-figura" | "origami-avion" | "origami-grulla" | "origami-rana" | "origami-estrella"
+   - corte:   1 (entero) | 2/3 | 1/3      corteMano: true si se cortó a mano
+   - tinta:   color fijo del plumón si es parte del dato (si no, se sortea)
+   - borde:   color de un borde pintado con plumón
+   - extras:  ["glitter","dibujos"]
+   - instrumento: "pasta" | "plumon" | "plumon-grueso"  (elige entre caligrafías de trazo parecido)
+   - instrumento también: "mina" (lápiz grafito) | "plumon-fino"
+   - arrugado: "suave" | "fuerte"  (se combina con pliegues)   gesto "acordeon"
+   - lineas: 1 (todo en una sola línea)
+   - tamano: .5 (papel chico, cortado con tijera)   pleats: n° de pliegues del acordeón
+   - mitad: true (doblado además por la mitad)   diagonal: true (más un pliegue en diagonal)
+   - caps: true (escrito en mayúsculas)   extras también: "puntos-borde", "borrones"
+   - forma: "sacado" (rectángulo con un recorte abajo a la izquierda)
+   - forma: "cuarto" (cuarto de círculo)   posicion: "arriba"
+   - gesto "cuadricula" + pliegues:[columnas, filas]   corte:.16 = tira de una línea, .36 = tres líneas
+   ===================================================================== */
+const PAPELITOS = [
+  
+
+  // ---- 8° básico, tanda 1 ----
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Me gustaría que se abordara el tema del acoso que sufren algunos compañeros por su identidad sexual y/o de género en especial con los chicos porque las chicas respetan más (en algunos casos). Es mi opinión." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Me gustaría tener charlas más solitarias sobre donde yo pueda contar mi vida y me hagan preguntas. [tachado]" },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Mi orientación sexual y mis estudios (métodos de estudio)." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado", corte:2/3,
+    texto:"Me gustaría hacer manualidades." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Hacer más manualidades.\nInvestigar más sobre la depresión.\nHablar más sobre la identidad (LGBTQ+)." },
+  { curso:"8° básico", soporte:"lustre", color:"azul", lado:"color", gesto:"doblado", extras:["glitter","dibujos"],
+    texto:"Me gustaría que hicieran temas de inclusión y cyber acoso.\nHola\nQuiero que me den comida plis." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Que todo sea inclusivo." },
+  { curso:"8° básico", soporte:"lustre", color:"azul", lado:"color", gesto:"doblado",
+    texto:"Yo quiero que me ame." },
+  { curso:"8° básico", soporte:"lustre", color:"celeste", lado:"color", gesto:"doblado",
+    texto:"Me molesta hablar." },
+  { curso:"8° básico", soporte:"lustre", color:"azul", lado:"color", gesto:"doblado",
+    texto:"Yo quiero gustar a él." },
+  { curso:"8° básico", soporte:"lustre", color:"amarillo", lado:"color", gesto:"doblado",
+    texto:"Tienes que amarme porque te hago un amarre." },
+  { curso:"8° básico", soporte:"lustre", color:"rosado", lado:"color", gesto:"doblado",
+    texto:"No estés con la [nombre]." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Me gustaría ver o el tema de deportes o de belleza." },
+  { curso:"8° básico", soporte:"lustre", color:"rosado", lado:"color", gesto:"doblado", corte:1/3,
+    texto:"Cómo sobrellevar las inseguridades." },
+  { curso:"8° básico", soporte:"lustre", color:"azul", lado:"color", gesto:"doblado",
+    texto:"Jugar un ¡Stop! con los temas vistos y al ganador premiar con un sticker de Pusheen." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Enseñar sobre el cuidado del cuerpo." },
+  { curso:"8° básico", soporte:"lustre", color:"verde-oscuro", lado:"color", gesto:"doblado",
+    texto:"Que hablemos sobre deportes o juegos al aire libre." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado", corte:2/3, corteMano:true,
+    texto:"Quisiera ver el tema de la autoestima." },
+  { curso:"8° básico", soporte:"lustre", color:"rojo", lado:"color", gesto:"doblado",
+    texto:"Cómo dejar de compararnos." },
+  { curso:"8° básico", soporte:"lustre", color:"azul", lado:"color", gesto:"doblado", borde:"#111",
+    texto:"Hablar de cosas que nos gusten: música, series, etc." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado",
+    texto:"Que no haya más cuicos en pruebas masivas de algún equipo." },
+  { curso:"8° básico", soporte:"lustre", color:"verde-oscuro", lado:"blanco", gesto:"origami-figura",
+    texto:"Me preocupa no poder expresarme como quiero." },
+  { curso:"8° básico", soporte:"lustre", color:"rosado", lado:"blanco", gesto:"origami-barco",
+    texto:"Me preocupa mucho la comparación." },
+  { curso:"8° básico", soporte:"lustre", color:"negro", lado:"color", gesto:"triangular", tinta:"#e8322f",
+    texto:"Me preocupa que los adultos, sobre todo que los padres y madres digan cosas hirientes y que luego cuando necesitamos ayuda psicológica se quejen de que estamos locos." },
+  { curso:"8° básico", soporte:"lustre", color:"naranjo", lado:"color", gesto:"rectangulo", tinta:"#6fd3f5",
+    texto:"Inseguridad.\nA veces me siento como un bicho raro, me comparo con cualquier persona, puede que sea muy alta, muy baja o no, siento en que mi se vería horrible o solo no me queda nada." },
+// ---- 8° básico, tanda 2 ----
+  { curso:"8° básico", soporte:"lustre", color:"rosado", lado:"color", gesto:"triangular", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa que tenga tantos problemas a tan poca edad, pues no puedo soportarlas siempre y eso me frustra y me hace llorar cuando lo que más ODIO es que me vean llorar, odio sentirme así." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"doblado", instrumento:"plumon", tinta:"#4fb3e6",
+    texto:"Se siente raro cuando hubo un momento donde sobrabas, nadie te hablaba ni nada, solo se acercaban para pedir un favor, ahora me estoy sintiendo del grupo pero es raro." },
+  { curso:"8° básico", soporte:"lustre", color:"rosado", lado:"color", gesto:"doblado", instrumento:"plumon", tinta:"#4fb3e6",
+    texto:"Incomodidad.\nA veces me incomoda que me abracen sin mi permiso y es agobiante decir que no más de una vez." },
+  { curso:"", soporte:"lustre", color:"azul", lado:"color", gesto:"doblado", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Yo creo que se debería hablar sobre sexualidades y orientaciones que pueden representar a muchas personas pero no son tan visibilizadas o se piensa que no existen (como aroace, arromántico, asexual), ya que adultos, gente mayor, incluso niños y adolescentes giran demasiado en torno a las relaciones y piensan que todos también lo deberían cuando no es así." },
+  { curso:"", soporte:"lustre", color:"verde-oscuro", lado:"color", gesto:"doblado-triangulo", instrumento:"plumon", tinta:"#1f3a9e",
+    texto:"No me gusta que mis doctores opinen sobre mi peso." },
+  { curso:"", soporte:"lustre", color:"rojo", lado:"color", gesto:"doblado-triangulo", instrumento:"plumon", tinta:"#141414",
+    texto:"No me gusta escuchar voces que hablan mal de mí y que no me ayuden. Y no me gusta que me hagan sacarme mis audífonos." },
+  { curso:"8° básico", soporte:"lustre", color:"verde", lado:"color", gesto:"doblado", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"También yo creo que se debería hablar de cosas que afectan mentalmente a los jóvenes, pero sin dar las recomendaciones de siempre, a veces igual se debería visibilizar que a esta edad uno es más sensible y suele tener muchos problemas con sus amigos y puede ser difícil el tema de las amistades, o también que muchas personas tienen pequeños problemas que se transforman en uno grande que también cansa y afecta mentalmente." },
+  { curso:"8° básico", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon", tinta:"#4fb3e6",
+    texto:"No me agrada cuando me siento excluida y me intentan incluir, se siente forzado, no real, es como si sobrara en el grupo." },
+  { curso:"8° básico", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon", tinta:"#4fb3e6",
+    texto:"Odio cuando personas cercanas se molestan por todo, se alejan, no me hablan y después me hablan como si la que se enojó fuera yo." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,1], corte:.16, instrumento:"pasta", lineas:1, tinta:"#1d1d22",
+    texto:"Me preocupa bajar mis notas." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,1], corte:.36, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa que la mayoría de los padres crea que somos sensibles/débiles solo por sentir (no está mal ser sensible)." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,1], corte:.16, instrumento:"pasta", lineas:1, tinta:"#1d1d22",
+    texto:"Me gustaría dibujar en el taller." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[7,4], corte:.36, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupan mis notas de lenguaje y matemáticas." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,1], corte:.36, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa que me quede sin carrera, no ir a la U y no saber qué estudiar." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[7,4], corte:.36, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa no llegar a tiempo a mis entrenamientos." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,1], corte:.36, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa decepcionar." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Siento que con la IA los niños se han vuelto más flojos y tontos." },
+  { curso:"8° básico", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Hablar sobre los capuchas y pinos en liceos emblemáticos." },
+
+  // ---- 2° medio, tanda 1 ----
+  { curso:"2° medio", soporte:"lustre", color:"verde", lado:"color", gesto:"cuadricula", pliegues:[7,3], corte:1/3, instrumento:"mina",
+    texto:"Que todas se enamoren de mí y que los adultos no me vean como un niño." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[8,4], corte:1/3, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Quiero que me guste alguien y estar en pareja con alguien pero no quiero que me guste alguien solo por gustar" },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[5,5], instrumento:"plumon", tinta:"#111111",
+    texto:"Poder expresarme bien con mis más cercanos.\nDejar de recaer y dejar de sentirme mal." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado", instrumento:"plumon", tinta:"#f0c419",
+    texto:"Me importa el promedio de matemáticas. ¡5.0 es mi meta!" },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado-suave", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me importa no ser olvidado y recordado, mejorar en todo y no sentirme solo. Tengo miedo." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"color", gesto:"cuadricula", pliegues:[4,5], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Que los adultos nos escuchen realmente." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"color", gesto:"acordeon", arrugado:"suave", instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Que ojalá me acepte." },
+  { curso:"2° medio", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[4,4], arrugado:"suave", instrumento:"plumon-fino", tinta:"#111111",
+    texto:"No nos tengan en una caja de cristal somos adolescentes una sola vez" },
+  { curso:"2° medio", soporte:"blanco", forma:"cuarto", gesto:"liso", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Que los profesores no sean pesados/as con los estudiantes." },
+  { curso:"2° medio", soporte:"lustre", color:"azul", lado:"blanco", gesto:"cuadricula", pliegues:[6,6], instrumento:"mina", posicion:"arriba", lineas:1,
+    texto:"Sí me esfuerzo por estudiar." },
+
+  // ---- 2° medio, tanda 2 ----
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,1], corte:.16, corteMano:true, lineas:1, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupan mis notas." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Que piensen que no tenemos problemas." },
+  { curso:"", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon", tinta:"#111111", caps:true,
+    texto:"Me gustaría que mi mamá deje de ser tan exigente y querer controlar todo." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[2,4],
+    texto:"Siempre tener que estudiar." },
+  { curso:"", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[4,4],
+    texto:"Las peleas de casi todos los días de mis papás me tiene aburrida y me estresa saber que cada noche tengo que aguantarlos." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[2,2], tamano:.55,
+    texto:"Que me cueste tanto socializar." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[2,2], tamano:.55,
+    texto:"No poder ser amiga de las personas que quiero." },
+  { curso:"2° medio", soporte:"blanco", gesto:"acordeon", pleats:8, corte:.26, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Que los adultos crean que no soy capaz." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[4,2], corte:.26,
+    texto:"No correr el riesgo de repetir de curso." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[4,4],
+    texto:"Siempre tener que hacer todo perfecto, porque si hago algo mal me hacen sentir mal y que es mi culpa." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[2,2], tamano:.55,
+    texto:"Siempre tener problemas con las personas." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", instrumento:"pasta", tinta:"#1d1d22", pliegues:[2,2], tamano:.55,
+    texto:"Sentirme excluida de los grupos de los que quiero ser parte." },
+  { curso:"2° medio", soporte:"blanco", gesto:"acordeon", pleats:8, corte:.26, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Que los adultos siempre piensan que tienen la razón." },
+  { curso:"", soporte:"blanco", gesto:"acordeon", pleats:8, corte:.26, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Que mi familia confíe en mí y que yo les falle." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", forma:"sacado", gesto:"cuadricula", pliegues:[5,1], corte:.5, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Tener que aguantar a los hombres de mi edad que no son capaces de ser normales." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"acordeon", pleats:6, arrugado:"fuerte", corte:2/3, instrumento:"pasta", tinta:"#1d1d22", extras:["borrones"],
+    texto:"Cargar con el peso de siempre complacer siempre a los adultos con sus expectativas y que se descarguen conmigo y de no cumplir expectativas y decepcionar y tener que ser perfectos." },
+  { curso:"2° medio", soporte:"lustre", color:"naranjo", lado:"color", gesto:"liso", instrumento:"pasta", tinta:"#1d1d22", extras:["puntos-borde"],
+    texto:"Cargo con el peso de no saber qué voy a hacer con mi vida al salir del liceo." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[4,2], tamano:.5, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Que me cueste hacer amigos y estar cada vez más sola." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[10,6], corte:2/3, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Cargar con el peso de siempre callar y no sentirme entendida y escuchada." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[5,2], tamano:.5, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Cometer errores y aprender de ellos y aun así se me condena por cometerlos, me recuerdan todo el tiempo lo que hice." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", gesto:"acordeon", pleats:8, tamano:.5, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Cargar con el peso de tener que hacer sentir orgullosos a mis papás, mientras también me intento conocer." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"acordeon", pleats:10, mitad:true, instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Me pesa no gustarle a nadie." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Sacarme malas notas." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Me pesa mucho compararme con otros." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4,4], instrumento:"plumon", tinta:"#d32a2a",
+    texto:"Me pesa sacarme rojos." },
+  { curso:"2° medio", soporte:"lustre", color:"negro", lado:"blanco", gesto:"cuadricula", pliegues:[4,2], diagonal:true, instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me pesa que no me escuchen o comprendan." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2,4], instrumento:"plumon", tinta:"#d32a2a",
+    texto:"Me pesa no entender matemática." },
+
+  // ---- 2° medio, tanda 3 (curso:"" = sin etiqueta por sensible) ----
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 2], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Mi cuerpo o mi peso." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 2], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Me preocupan mis notas y mi futuro." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-fino", tinta:"#111111", arrugado:"suave",
+    texto:"Que extraño a mi ex." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.55,
+    texto:"Todo es muy extraño y nuevo para mí." },
+  { curso:"2° medio", soporte:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.55,
+    texto:"Tengo hambre." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado", instrumento:"plumon", tinta:"#6a2bb0",
+    texto:"Sentirme sola sin ser así necesariamente. Sentir que soy reemplazable." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22", extras:["tachones-fondo"],
+    texto:"Quiero algún día ser mejor persona." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#1f3fa8", caps:true,
+    texto:"Quiero tener conexiones profundas y ser más sociable." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"plumon", tinta:"#1f3fa8", caps:true, arrugado:"suave",
+    texto:"Sacarme malas notas. Me molesta tener colegio." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#6a2bb0",
+    texto:"Sentir mucho!" },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#1f3fa8",
+    texto:"Me molestan los números." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 2], instrumento:"plumon", tinta:"#6a2bb0", corte:0.5,
+    texto:"Me carga sentir que soy fea y tener baja autoestima." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#6a2bb0",
+    texto:"Tengo pena y no sé cómo hablar con alguien sin llorar." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 2], instrumento:"plumon", tinta:"#6a2bb0", corte:0.5,
+    texto:"Me molestan los hombres." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[8, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Ojalá poder ser capaz de entrar a lo que quiero estudiar. Me gusta la paz pero a la vez me gusta estar tan acompañada que haya mucho ruido a mi alrededor. No me gusta el no saber cómo conectar con la gente. No me gusta ser la madura." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[3, 4], instrumento:"plumon", tinta:"#6a2bb0", corte:2/3,
+    texto:"No me gusta matemática y química." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Odio el fascismo." },
+  { curso:"", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[8, 4], instrumento:"mina", tinta:"#7a3cb8",
+    texto:"Me molesta querer llorar y no querer estar acá. Me molesta ser una carga. Me molesta todos los días pelear con mi mamá. Me molesta ser como soy." },
+  { curso:"2° medio", soporte:"lustre", color:"verde", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#1f3fa8",
+    texto:"Me molesta Kast." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Me pesa estudiar mucho y que igual no me saco buenas notas." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Te odio José Kast." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#1f3fa8",
+    texto:"Quiero que mi amiga me vuelva a hablar." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[6, 4], instrumento:"plumon", tinta:"#6a2bb0",
+    texto:"Ser intensa, hablar mucho, sentir que no soy suficiente, odio todo eso de mí. Me molesta ser poco y no valorarme ni me valoren. Odio matemáticas y odio al Kast." },
+  { curso:"", soporte:"lustre", color:"naranjo", lado:"color", gesto:"cuadricula", pliegues:[4, 6], instrumento:"pasta", tinta:"#1d1d22", arrugado:"suave",
+    texto:"Me siento mal aunque esté rodeada de personas. Sí me esfuerzo y mucho. Sí estudio. Quiero decir lo que pienso. TONTO MENTIROSO. Me molesta no ser perfecta. Me da tristeza que mis papás se separaran." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22", corte:0.75, corteMano:true,
+    texto:"Me preocupa tener malas notas, decir mis gustos y que me critiquen. Y me pone triste que quizás me vaya a otra ciudad completamente nueva y sentirme sola y sin estar con mis amigas." },
+  { curso:"2° medio", soporte:"lustre", color:"naranjo", lado:"color", gesto:"cuadricula", pliegues:[2, 2], instrumento:"plumon", tinta:"#111111", tamano:0.5,
+    texto:"¿Por qué siempre tengo que ser fuerte?" },
+  { curso:"", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"plumon", tinta:"#111111", tamano:0.5,
+    texto:"Me duele que me excluyan por mi opinión política." },
+  { curso:"2° medio", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"No me gusta ser juzgada sin que me conozcan realmente." },
+  { curso:"2° medio", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Me da mucha ansiedad estar rodeada de gente y estar sola. Me dan ganas de llorar e irme." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 2], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Ya no quiero ser la marioneta o el muñeco de alguien." },
+  { curso:"", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"No me gusta estar en mi casa, siento que todos me juzgan." },
+  { curso:"2° medio", soporte:"lustre", color:"azul-oscuro", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Quiero a alguien que me escuche sin juzgarme." },
+  { curso:"2° medio", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Me quiero ir de este liceo, no quiero estar aquí." },
+  { curso:"2° medio", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"No encuentro mi lugar acá." },
+  { curso:"2° medio", soporte:"lustre", color:"azul-oscuro", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Me cuesta expresarme y siempre reprimo mi dolor." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Extraño mi anterior liceo aunque sufrí mucho allá." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"No me gusta este liceo porque no es el que quería y no me siento parte de él." },
+  { curso:"", soporte:"lustre", color:"naranjo", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Me molesta que siempre metan política en una amistad y me juzguen por no tener la misma opinión." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 2], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Mamá, por favor, nota que ya no soy tu niño. Me convertiré en adulto." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 2], instrumento:"plumon", tinta:"#111111", tamano:0.5,
+    texto:"Estoy cansado de que me utilicen." },
+  { curso:"", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Me frustra no sacarme buenas notas a pesar de estudiar y que en casa me digan que no hago nada y que no pongo esfuerzo." },
+  { curso:"", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Que mi mamá supere mi pasado como yo ya lo superé." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 2], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Discúlpame, por más que lo intento no me puedes gustar." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 2], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"¿Tan malo es para los demás ser diferente?" },
+  { curso:"2° medio", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[2, 2], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Quisiera hacer más amigos en este liceo." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"Siempre me llaman exagerada por mis dolores de cabeza y de estómago. También se enojan conmigo por no querer decir lo que siento." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], arrugado:"suave",
+    texto:"La mochila." },
+  { curso:"2° medio", soporte:"lustre", color:"verde", lado:"blanco", gesto:"cuadricula", pliegues:[2, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Pensar que soy alguien que hay gente que no me soporta." },
+  { curso:"2° medio", soporte:"lustre", color:"verde-claro", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Concentrarme en las pruebas y en los estudios." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"color", gesto:"origami-avion", instrumento:"plumon", tinta:"#111111",
+    texto:"Me pesan las clases poco entretenidas." },
+  { curso:"2° medio", soporte:"lustre", color:"verde-claro", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Nada." },
+  { curso:"2° medio", soporte:"volante", gesto:"arrugado", instrumento:"plumon", tinta:"#1f3fa8",
+    texto:"Me molesta ser casi matada el martes :(" },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"arrugado", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me molesta no sacarme buenas notas. No me gusta leer. Me molesta no tener toda la plata del mundo. Me molesta no comer sushi." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Qué estudiar en el futuro." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa ser tan insegura, mis notas, mi familia, mi salud mental." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa que piensen que soy FEA." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado", instrumento:"plumon", tinta:"#d32a2a",
+    texto:"Me molesta que nadie me ame y pensar que no merezco el amor de nadie por cómo me voy y soy." },
+
+  // ---- 2° medio, tanda 4 ----
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"No me gusta que cuando como en la calle los perros de la calle me persiguen. Me duele no tener bórax para poder hacer slime. Me molesta que me comparen con mi hermana." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[8, 2], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me molesta no poder contar lo que siento a pesar de tener la oportunidad." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 8], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Cambiarme de liceo." },
+  { curso:"", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"No me gusta la gente que te mira feo o te critica por ser tú misma. Me carga que “mis amigas” sean muy mierda conmigo, me carga que no sé decir que no o que me obliguen a hacer cosas que no quiero." },
+  { curso:"2° medio", soporte:"lustre", color:"verde", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me molesta no poder escuchar música en clases, es que a veces son muy fomes." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[4, 6], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Los gatos y perritos callejeros de la calle me dan tristezas." },
+  { curso:"", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[8, 8], instrumento:"plumon", tinta:"#111111",
+    texto:"Me molesta no poder expresarme, mi familia paterna, me carga que me ilusionen o que me traten de weona o como weona, no me gusta que a veces me disocio de la nada, me molesta esperar mucho de mí y si no lo logro me decepciono." },
+  { curso:"", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[8, 8], instrumento:"plumon-grueso", tinta:"#111111", tamano:0.5,
+    texto:"Me molesta no ser bonita y que por eso nadie me amará." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"arrugado", instrumento:"plumon", tinta:"#d32a2a", corte:0.5, corteMano:true,
+    texto:"Quedarme sola." },
+  { curso:"", soporte:"lustre", color:"naranjo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Me molesta que en mi casa me exijan sacarme buenas notas y que si no lo hago, si no me saco un 7,0 me regañan y me quitan el celu, aunque me haya esforzado." },
+
+  // ---- 2° medio, tanda 5 ----
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[8, 4], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Hace frío." },
+  { curso:"2° medio", soporte:"lustre", color:"naranjo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 8], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me gustaría que de alguna manera nos guíen en aspectos sobre cómo poder controlar nuestras emociones y desahogarnos sin lastimar a otros." },
+  { curso:"2° medio", soporte:"lustre", color:"verde-oscuro", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#111111", extras:["dibujos"],
+    texto:"Quiero aprender a hacer más manualidades" },
+  { curso:"2° medio", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22", diagonal:true, extras:["dibujos", "lineas-esquinas"],
+    texto:"Me gustaría trabajar más la creatividad y mostrar de diferentes formas nuestros sentimientos." },
+  { curso:"2° medio", soporte:"lustre", color:"azul", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#111111",
+    texto:"Aprender mucho. Jugar y divertirse. Convivir mucho." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 6], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Perder clases de música." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#111111",
+    texto:"A veces cuando voy caminando embobado siento que me veo chistoso a ojos de los demás." },
+
+  // ---- 2° medio, tanda 6 ----
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 3], instrumento:"plumon-fino", tinta:"#111111", corte:0.26,
+    texto:"Tener notas perfectas." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 3], instrumento:"plumon-fino", tinta:"#111111", corte:0.26,
+    texto:"Que una nota defina mi futuro." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 2], instrumento:"pasta", tinta:"#1d1d22", corte:2/3,
+    texto:"No salir con promedio arriba de 6,5 en 2do medio." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"cuadricula", pliegues:[4, 3], instrumento:"pasta", tinta:"#1d1d22", corte:0.26,
+    texto:"No saber qué estudiar." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Las pruebas me preocupan." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Me preocupa no conseguir mis metas y expectativas y perder a gente importante para mí." },
+  { curso:"2° medio", soporte:"lustre", color:"rosado", lado:"color", gesto:"cuadricula", pliegues:[2, 4], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Me preocupa mi promedio." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 2], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"La temerosa idea de morir sin hacer nada que nos deje un rastro de existencia o por lo menos una idea que demuestre algo. Y que dejen de existir los centallas y que suban de precio." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"blanco", gesto:"origami-barco", instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"No, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no, no." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"origami-grulla", instrumento:"pasta", tinta:"#1d1d22",
+    texto:"Algo que la gente adulta no puede comprender es que no tengo todo el tiempo del mundo en mi día a día y siempre me andan exigiendo que haga algo y cuando digo que no me llaman floja y mala voluntad." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"blanco", gesto:"origami-rana", instrumento:"plumon", tinta:"#111111", tamano:0.8,
+    texto:"7,0." },
+
+  // ---- 2° medio, tanda 7 ----
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"blanco", gesto:"arrugado", instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"No porque llore es porque estoy triste." },
+  { curso:"2° medio", soporte:"lustre", color:"amarillo", lado:"blanco", gesto:"origami-estrella", instrumento:"pasta", tinta:"#1d1d22", tamano:0.5,
+    texto:"La perfección para los ojos humanos. 7,0." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 8], instrumento:"pasta", tinta:"#1d1d22",
+    texto:"La exigencia académica." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"color", gesto:"cuadricula", pliegues:[8, 2], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"No dormir." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"color", gesto:"cuadricula", pliegues:[8, 4], instrumento:"plumon-fino", tinta:"#111111",
+    texto:"Que el mundo está malo." },
+  { curso:"2° medio", soporte:"lustre", color:"naranjo", lado:"color", gesto:"cuadricula", pliegues:[8, 8], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Me preocupa no llegar a la universidad y no terminar los estudios." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Me preocupa no lograr mis metas y no tener algo propio a los 18." },
+  { curso:"2° medio", soporte:"lustre", color:"rojo", lado:"blanco", gesto:"cuadricula", pliegues:[4, 4], instrumento:"plumon", tinta:"#6b3f1f",
+    texto:"Me preocupa no hacer sentir orgullosos a mis papás y que se separe mi grupo de amigos." },
+  { curso:"2° medio", soporte:"lustre", color:"negro", lado:"blanco", gesto:"cuadricula", pliegues:[4, 6], instrumento:"plumon", tinta:"#6b3f1f",
+    texto:"Me preocupa no poder cumplir expectativas y el que nadie me llegue a querer por cómo soy." },
+  { curso:"2° medio", soporte:"lustre", color:"", lado:"blanco", gesto:"cuadricula", pliegues:[6, 6], instrumento:"plumon", tinta:"#d32a2a",
+    texto:"Que en tercero medio mi grupo se va a separar y me da nervio quedarme solo o no poder verlos de nuevo." },
+  { curso:"2° medio", soporte:"lustre", color:"blanco", lado:"color", gesto:"arrugado", instrumento:"plumon-grueso", tinta:"#111111",
+    texto:"Nada." },
+];
+
+/* etiqueta de curso en los papeles: false = no se muestra (el dato "curso" se conserva) */
+const MOSTRAR_CURSO = false;
+
+/* cantidad de frascos en la repisa */
+const N_FRASCOS = 12;
+
+/* ---------- utilidades ---------- */
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let uid = 0;
+
+/* ---------- manos (se sortean en cada lectura) ---------- */
+const MANOS = [
+  {f:"Permanent Marker", s:1.00, caps:true, i:["plumon-grueso","plumon"]},
+  {f:"Caveat", s:1.35, w:700, i:["plumon"]},
+  {f:"Caveat", s:1.35, w:500, i:["pasta","mina","plumon-fino"]},
+  {f:"Gloria Hallelujah", s:.92, i:["plumon"]},
+  {f:"Shadows Into Light", s:1.2, i:["pasta","mina","plumon-fino"]},
+  {f:"Indie Flower", s:1.1, i:["pasta","plumon","mina","plumon-fino"]},
+  {f:"Patrick Hand", s:1.15, i:["plumon"]},
+  {f:"Reenie Beanie", s:1.55, i:["pasta","mina","plumon-fino"]},
+  {f:"Mynerve", s:1.15, i:["pasta","mina","plumon-fino"]},
+  {f:"Loved by the King", s:1.35, i:["pasta","mina","plumon-fino"]},
+  {f:"Architects Daughter", s:1.0, i:["pasta","plumon-fino","plumon"]},
+  {f:"Just Another Hand", s:1.45, i:["plumon"]},
+  {f:"Schoolbell", s:1.05, i:["plumon"]},
+  {f:"Covered By Your Grace", s:1.3, i:["pasta","plumon","mina","plumon-fino"]},
+  {f:"Gochi Hand", s:1.1, i:["plumon-grueso","plumon"]},
+  {f:"Caveat Brush", s:1.3, i:["plumon-grueso"]},
+  {f:"Kalam", s:1.05, w:700, i:["plumon","plumon-grueso"]},
+];
+const TINTAS = ["#1f33b5","#1b1b1d","#243a8f","#2a2a2a","#14318a","#3b3f46","#7a1f2b","#1d5a3a"];
+
+/* ---------- frascos ---------- */
+/* Elementos tomados de los frascos reales, mezclados al azar.
+   Ninguna combinación replica un frasco completo y no se reproducen palabras escritas. */
+const POM_COLORS = [["#f06aa8","#d6187a"],["#f4f4f4","#b9b9c4"],["#4cc3e6","#1673c9"],["#3fbf5f","#1e9a48"],["#ffd34d","#d9a400"],["#9b5de5","#6a2bc0"],["#e63946","#b0102a"],["#ff8c42","#d9620f"],["#1f6fd1","#0f4a9c"],["#1a1a1a","#444"],["#8fd3f0","#4aa8d8"]];
+const FEATHER_COLORS = ["#ff1f8f","#9b4dff","#33cc4a","#ffd000","#ff7a00","#18a8e8","#c084fc"];
+const STICKER_COLORS = ["#f2c230","#e2557a","#4cc3e6","#5bd17a","#c0c4cc","#e63946","#1f6fd1"];
+
+function star(cx,cy,r,fill){
+  let p=[]; for(let i=0;i<10;i++){const rr=i%2?r*.45:r, a=-Math.PI/2+i*Math.PI/5; p.push((cx+Math.cos(a)*rr).toFixed(1)+","+(cy+Math.sin(a)*rr).toFixed(1));}
+  return `<polygon points="${p.join(" ")}" fill="${fill}"/>`;
+}
+function sequin(cx,cy,r,fill){
+  return `<g transform="rotate(${rnd(-30,30).toFixed(0)} ${cx} ${cy})">${star(cx,cy,r,fill)}${star(cx-r*.15,cy-r*.15,r*.55,"#fff")
+    .replace('fill="#fff"','fill="#fff" opacity=".45"')}<circle cx="${cx}" cy="${cy}" r="${(r*.12).toFixed(1)}" fill="#000" opacity=".35"/></g>`;
+}
+function tinselPom(cx,cy,r,[fill,tinsel],fz){
+  let s = `<g>`;
+  for(let i=0;i<40;i++){
+    const a = Math.random()*Math.PI*2, l = r*rnd(1.05,1.65);
+    s += `<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(a)*l).toFixed(1)}" y2="${(cy+Math.sin(a)*l).toFixed(1)}" stroke="${tinsel}" stroke-width=".8" opacity=".9"/>`;
+  }
+  return s + `<g filter="url(#${fz})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/><circle cx="${cx-r*.3}" cy="${cy-r*.3}" r="${r*.45}" fill="#fff" opacity=".15"/></g></g>`;
+}
+function plainPom(cx,cy,r,[fill],fz){
+  return `<g filter="url(#${fz})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/><circle cx="${cx-r*.3}" cy="${cy-r*.32}" r="${r*.45}" fill="#fff" opacity=".16"/><circle cx="${cx+r*.25}" cy="${cy+r*.3}" r="${r*.5}" fill="#000" opacity=".08"/></g>`;
+}
+function pom(cx,cy,r,col,fz){ return Math.random()<.45 ? tinselPom(cx,cy,r,col,fz) : plainPom(cx,cy,r,col,fz); }
+
+function feather(x,y,len,ang,color){
+  const w = len*.13;
+  let barbs = "";
+  for(let t=.18;t<.92;t+=.09){
+    const yy = -len*t, ww = w*Math.sin(Math.PI*Math.min(1,t*1.15))*.95;
+    barbs += `<path d="M0 ${yy.toFixed(1)} l${ww.toFixed(1)} ${(-len*.06).toFixed(1)} M0 ${yy.toFixed(1)} l${(-ww).toFixed(1)} ${(-len*.06).toFixed(1)}" stroke="#fff" stroke-opacity=".22" stroke-width=".7"/>`;
+  }
+  const notch = Math.random()<.5 ? `<path d="M${(w*.5).toFixed(1)} ${(-len*.55).toFixed(1)} l${(-w*.55).toFixed(1)} ${(-len*.05).toFixed(1)}" stroke="#fff" stroke-width="1.6" opacity=".7"/>` : "";
+  return `<g transform="translate(${x} ${y}) rotate(${ang.toFixed(1)})">
+    <path d="M0 0 C${w} ${-len*.3} ${w*1.1} ${-len*.75} 0 ${-len} C${-w*.9} ${-len*.72} ${-w} ${-len*.3} 0 0Z" fill="${color}"/>
+    <path d="M0 0 C${w} ${-len*.3} ${w*1.1} ${-len*.75} 0 ${-len} L0 0Z" fill="#000" opacity=".09"/>
+    ${barbs}${notch}
+    <line x1="0" y1="6" x2="0" y2="${-len*.97}" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+  </g>`;
+}
+
+function catSticker(cx,cy,s){
+  const body = pick(["#fbfaf6","#a8a8ad","#c99a6b","#6d6d73"]);
+  const patch = pick(["#e8935a","#3b3b3b","#b07a4a","none"]);
+  const g = `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(${rnd(-15,15).toFixed(0)})">
+    <path d="M-17 6 q0 -13 12 -13 l2 -6 l4 6 h4 l4 -6 l2 6 q8 2 8 13 q0 6 -8 6 h-20 q-8 0 -8 -6z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-17 6 q0 -13 12 -13 l2 -6 l4 6 h4 l4 -6 l2 6 q8 2 8 13 q0 6 -8 6 h-20 q-8 0 -8 -6z" fill="${body}" stroke="#3a3a3a" stroke-width="1"/>
+    ${patch!=="none"?`<ellipse cx="-8" cy="4" rx="6" ry="4" fill="${patch}"/><ellipse cx="9" cy="-3" rx="4" ry="3" fill="${patch}"/>`:""}
+    <circle cx="1" cy="-1" r="1" fill="#222"/><circle cx="8" cy="-1" r="1" fill="#222"/>
+    <path d="M3.5 2 q1 1.2 2 0" stroke="#222" stroke-width=".8" fill="none"/>
+  </g>`;
+  return g;
+}
+
+/* Reparte los elementos entre los frascos para que no se repitan combinaciones parecidas */
+function planJars(n){
+  let mains;
+  for(let t=0;t<200;t++){
+    mains = []; while(mains.length<n) mains.push(...shuffle(["pompones","criatura","plumas","sombrero","origami","pompones","criatura","plumas"]));
+    mains = mains.slice(0,n);
+    if(mains.every((m,i)=>i===0 || m!==mains[i-1])) break;
+  }
+  let shapes = []; while(shapes.length<n) shapes.push(...shuffle(["bajo","alto","ancho","bajo"]));
+  let estilos = []; while(estilos.length<n) estilos.push(...shuffle(["abanico","antenas","sueltas","abanico"]));
+  const kinds = ["cara","etiqueta","lentejuelas","fieltro","escarcha","stickers","corazon"];
+  let bag = []; while(bag.length < n*1.6) bag.push(...shuffle(kinds));
+  let corazones = 0; bag = bag.filter(k => k!=="corazon" || ++corazones<=2);
+  const plans = [];
+  for(let i=0;i<n;i++){
+    const prev = plans[i-1], want = Math.random()<.5 ? 2 : 1, body = [];
+    for(let t=0; t<want; t++){
+      const idx = bag.findIndex(k => !body.includes(k) && !(prev && prev.body.includes(k)));
+      if(idx>=0) body.push(bag.splice(idx,1)[0]);
+    }
+    if(!body.length) body.push(pick(kinds.filter(k=>k!=="corazon" && !(prev && prev.body.includes(k)))));
+    plans.push({ main:mains[i], shape:shapes[i], estilo:estilos[i], body, plumas: mains[i]==="plumas", film:false, cuncuna:false, lentejuelasTapa:false });
+  }
+  // plumas extra en algunos frascos que no son "plumas", nunca al lado de otro con plumas
+  shuffle([...Array(n).keys()]).forEach(i=>{
+    const p = plans[i];
+    if(p.plumas || p.main==="sombrero") return;
+    const vecinos = [plans[i-1],plans[i+1]].filter(Boolean);
+    if(vecinos.some(v=>v.plumas)) return;
+    if(plans.filter(x=>x.plumas).length < Math.ceil(n*.45)){ p.plumas = true; p.estilo = "sueltas"; }
+  });
+  let motivos = shuffle(["gato","pez","olas","rayo","nube"]);
+  plans.forEach(p=>{ if(p.body.includes("etiqueta")){ if(!motivos.length) motivos = shuffle(["gato","pez","olas","rayo","nube"]); p.motivo = motivos.pop(); } });
+  const pickIdx = k => shuffle([...Array(n).keys()]).slice(0,k);
+  pickIdx(2).forEach(i=>plans[i].film=true);
+  pickIdx(1).forEach(i=>plans[i].cuncuna=true);
+  pickIdx(3).forEach(i=>plans[i].lentejuelasTapa=true);
+  return plans;
+}
+
+function jarSVG(plan = {}){
+  const id = "j"+(uid++), seed = Math.floor(rnd(1,999));
+  const fz = id+"fz";
+  const shape = plan.shape || pick(["bajo","bajo","alto","ancho"]);
+  const bodyTop = 72, bodyH = shape==="alto"? 98 : shape==="ancho" ? 80 : 86;
+  const bodyBot = bodyTop + bodyH;
+  const w = shape==="ancho"? 96 : shape==="alto" ? 78 : 86, x0 = 64 - w/2;
+  const lidY = bodyTop-18;
+
+  // papelitos de colores dentro
+  let inside = "";
+  for(let i=0;i<rnd(4,8);i++){
+    const px = rnd(x0+6, x0+w-26), py = rnd(bodyBot-48, bodyBot-14);
+    inside += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${rnd(14,26).toFixed(1)}" height="${rnd(9,16).toFixed(1)}" rx="1.5" fill="${pick(["#fbfaf6","#f1efe9","#e05561","#3a7bd5","#3fae5a","#f4a7c0","#f7efe6","#2a2a8a"])}" opacity=".9" transform="rotate(${rnd(-40,40).toFixed(0)} ${px} ${py})"/>`;
+  }
+  const glass = `
+    <defs>
+      <linearGradient id="${id}g" x1="0" x2="1">
+        <stop offset="0" stop-color="#dfe9ea" stop-opacity=".55"/>
+        <stop offset=".18" stop-color="#ffffff" stop-opacity=".25"/>
+        <stop offset=".75" stop-color="#ffffff" stop-opacity=".08"/>
+        <stop offset="1" stop-color="#c9d6d8" stop-opacity=".5"/>
+      </linearGradient>
+      <filter id="${fz}" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${seed}"/>
+        <feDisplacementMap in="SourceGraphic" scale="4.5"/>
+      </filter>
+    </defs>
+    <ellipse cx="64" cy="${bodyBot+3}" rx="${w/2+6}" ry="6" fill="#000" opacity=".12"/>
+    <path d="M${x0+6} ${bodyTop-4} h${w-12} q6 0 6 8 v${bodyH-10} q0 8 -10 8 h${-(w-20)} q-10 0 -10 -8 v${-(bodyH-10)} q0 -8 6 -8z" fill="url(#${id}g)" stroke="#9fb1b3" stroke-width="1.4"/>
+    ${inside}
+    <rect x="${x0+7}" y="${bodyTop+8}" width="5" height="${bodyH-26}" rx="2.5" fill="#fff" opacity=".55"/>
+    <rect x="${x0+w-14}" y="${bodyTop+14}" width="3" height="${bodyH-40}" rx="1.5" fill="#fff" opacity=".35"/>
+    <rect x="${x0+8}" y="${bodyTop-6}" width="${w-16}" height="9" rx="2" fill="#e7eeee" opacity=".7" stroke="#9fb1b3" stroke-width="1"/>
+  `;
+
+  /* ----- cuerpo: 1 o 2 decoraciones ----- */
+  const bodyPool = plan.body || shuffle(["cara","etiqueta","lentejuelas","fieltro","escarcha","stickers","corazon"]);
+  const nBody = plan.body ? plan.body.length : (Math.random()<.55 ? 2 : 1);
+  let body = "";
+  const midY = bodyTop + bodyH*.5;
+  bodyPool.slice(0,nBody).forEach(kind=>{
+    if(kind==="cara"){
+      const ey = bodyTop + bodyH*.33;
+      body += `<ellipse cx="50" cy="${ey}" rx="3.2" ry="6" fill="#1b1b1b"/><ellipse cx="78" cy="${ey}" rx="3.2" ry="6" fill="#1b1b1b"/>`;
+      const my = ey + 20;
+      if(Math.random()<.65){
+        body += `<path d="M64 ${my} c-8 -8 -22 -8 -26 2 c-4 8 -12 6 -14 0 c2 12 18 14 26 6 c6 -6 10 -6 14 -8z" fill="#151515"/>
+                 <path d="M64 ${my} c8 -8 22 -8 26 2 c4 8 12 6 14 0 c-2 12 -18 14 -26 6 c-6 -6 -10 -6 -14 -8z" fill="#151515"/>`;
+        if(Math.random()<.6) body += plainPom(64, my-2, 8, pick(POM_COLORS), fz);
+      } else body += `<path d="M52 ${ey+16} q12 10 24 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    } else if(kind==="etiqueta"){
+      const lw = w*rnd(.5,.7), lh = bodyH*.5, lx = 64-lw/2+rnd(-6,6), ly = midY-lh/2+4;
+      body += `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#f3f2f7" stroke="#cfc8bb" stroke-width=".8" transform="rotate(${rnd(-4,4).toFixed(1)} 64 ${midY})"/>`;
+      const cx = lx+lw/2, cy = ly+lh/2;
+      const motif = plan.motivo || pick(["gato","pez","olas","rayo","nube"]);
+      if(motif==="gato"){
+        const c = pick(["#3fbf5f","#f2c230","#e2557a","#4cc3e6"]);
+        body += `<path d="M${cx-11} ${cy+10} q-3 -12 0 -18 l3 -7 l5 6 h6 l5 -6 l3 7 q3 6 0 18z" fill="${c}"/>
+                 <path d="M${cx-6} ${cy-2} l4 2 M${cx+6} ${cy-2} l-4 2" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
+                 <path d="M${cx-5} ${cy+5} q2.5 3 5 0 q2.5 3 5 0" stroke="#111" stroke-width="2" fill="none"/>
+                 <path d="M${cx-13} ${cy+3} h-5 M${cx+13} ${cy+3} h5" stroke="${c}" stroke-width="1.2"/>`;
+      } else if(motif==="pez"){
+        body += `<path d="M${cx-20} ${cy} q14 -12 30 -3 l8 -6 l-1.5 9 l1.5 9 l-8 -6 q-16 9 -30 -3z" fill="none" stroke="#555" stroke-width="1.3"/><circle cx="${cx+4}" cy="${cy-2}" r="1.3" fill="#333"/>`;
+      } else if(motif==="olas"){
+        for(let k=0;k<3;k++) body += `<path d="M${cx-20} ${cy-8+k*8} q5 -5 10 0 t10 0 t10 0 t10 0" fill="none" stroke="${pick(["#3a6fb5","#555","#2d8a8a"])}" stroke-width="1.4"/>`;
+      } else if(motif==="rayo"){
+        body += `<path d="M${cx+3} ${cy-15} l-11 17 h8 l-5 14 l13 -18 h-8z" fill="#f2c230" stroke="#9a7800" stroke-width="1"/>`;
+      } else {
+        body += `<path d="M${cx-16} ${cy+6} q-7 0 -5 -7 q2 -7 8 -5 q2 -8 10 -6 q7 -6 13 2 q8 0 6 8 q3 8 -5 8z" fill="#fff" stroke="#666" stroke-width="1.2"/>`;
+      }
+    } else if(kind==="lentejuelas"){
+      for(let k=0;k<rnd(5,9);k++) body += sequin(rnd(x0+10,x0+w-10), rnd(bodyTop+14, bodyBot-12), rnd(5,8), pick(["#d0d4da","#e1262c","#c9a227","#2a5bd7","#1e9a48","#d0d4da"]));
+    } else if(kind==="fieltro"){
+      for(let k=0;k<rnd(4,7);k++){ const c=pick(["#e63946","#ff7a00","#6a2bc0","#1e7a3e","#d9205f","#ffb000"]);
+        body += `<circle cx="${rnd(x0+12,x0+w-12).toFixed(1)}" cy="${rnd(bodyTop+16,bodyBot-14).toFixed(1)}" r="${rnd(7,11).toFixed(1)}" fill="${c}" stroke="#000" stroke-opacity=".2" stroke-width="1" filter="url(#${fz})" opacity=".95"/>`; }
+      if(Math.random()<.5) body += sequin(rnd(x0+20,x0+w-20), rnd(bodyTop+20,bodyBot-20), 4, "#2dbb4f");
+    } else if(kind==="escarcha"){
+      for(let k=0;k<170;k++) body += `<circle cx="${rnd(x0+3,x0+w-3).toFixed(1)}" cy="${rnd(bodyTop+2,bodyBot-3).toFixed(1)}" r="${rnd(.5,1.2).toFixed(1)}" fill="${pick(["#c0182e","#c0182e","#1f4fc0","#1e9a48","#9b2bd0"])}" opacity=".85"/>`;
+    } else if(kind==="stickers"){
+      for(let k=0;k<rnd(1,3);k++) body += catSticker(rnd(x0+24,x0+w-24), rnd(bodyTop+22, bodyBot-16), rnd(.85,1.1));
+      for(let k=0;k<2;k++) body += `<circle cx="${rnd(x0+12,x0+w-12).toFixed(1)}" cy="${rnd(bodyTop+16,bodyBot-14).toFixed(1)}" r="${rnd(6,9).toFixed(1)}" fill="${pick(STICKER_COLORS)}" opacity=".85"/>`;
+    } else if(kind==="corazon"){
+      const hx = rnd(x0+22,x0+w-22), hy = rnd(midY-6, bodyBot-26);
+      body += `<path d="M${hx} ${hy+14} c-14 -10 -12 -21 -4 -21 c3 0 4 3 4 5 c0 -2 1 -5 4 -5 c8 0 10 11 -4 21z" fill="none" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>`;
+    }
+  });
+  // film plástico envolviendo (a veces)
+  const wrap = (plan.film !== undefined ? plan.film : Math.random()<.18) ? `<path d="M${x0-2} ${lidY-2} h${w+4} v${bodyBot-lidY+4} h${-(w+4)}z" fill="#fff" opacity=".12" stroke="#fff" stroke-opacity=".6"/>
+     <path d="M${x0+4} ${lidY+20} l${w*.6} 14 M${x0+10} ${midY} l${w*.7} -8 M${x0+2} ${bodyBot-18} l${w*.5} 10" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>` : "";
+
+  /* ----- tapa: un elemento principal + extras ----- */
+  let back = "", lid = `<rect x="${x0+2}" y="${lidY}" width="${w-4}" height="16" rx="5" fill="#141414"/><rect x="${x0+6}" y="${lidY+2}" width="${w-12}" height="3" rx="1.5" fill="#fff" opacity=".18"/>`;
+  let front = "";
+  const main = plan.main || pick(["pompones","pompones","pompones","criatura","criatura","plumas","plumas","sombrero","origami"]);
+  const featherChance = plan.plumas !== undefined ? (plan.plumas ? 1 : 0) : main==="plumas" ? 1 : main==="sombrero" ? .15 : .45;
+  if(Math.random()<featherChance){
+    const style = plan.estilo || (main==="plumas" ? pick(["abanico","antenas","sueltas"]) : pick(["antenas","sueltas","sueltas"]));
+    const cols = shuffle(FEATHER_COLORS);
+    if(style==="abanico"){
+      const n = Math.floor(rnd(4,6));
+      for(let i=0;i<n;i++) back += feather(64+(i-(n-1)/2)*9, lidY+4, rnd(90,112), -42+i*(84/(n-1)), cols[i%cols.length]);
+    } else if(style==="antenas"){
+      back += feather(x0+8, lidY+10, rnd(115,135), rnd(-12,-4), cols[0]) + feather(x0+w-8, lidY+10, rnd(115,135), rnd(4,14), cols[1]);
+    } else {
+      const n = Math.floor(rnd(1,4));
+      for(let i=0;i<n;i++) back += feather(rnd(48,80), lidY+2, rnd(85,125), rnd(-50,55), cols[i]);
+    }
+  }
+  if(main==="pompones" || main==="plumas"){
+    const n = main==="plumas" ? Math.floor(rnd(0,3)) : Math.floor(rnd(1,5));
+    const cols = shuffle(POM_COLORS);
+    const sameFamily = Math.random()<.15; const familia = pick([["#1f6fd1","#4cc3e6","#8fd3f0"],["#f06aa8","#e2557a","#ffb3d1"],["#e63946","#ff8c42","#ffd34d"]]);
+    for(let i=0;i<n;i++){
+      const r = n===1 ? rnd(19,24) : rnd(12,19);
+      const px = n===1 ? 64 : 40 + i*(48/Math.max(1,n-1)) + rnd(-4,4);
+      const col = sameFamily ? [pick(familia),"#999"] : cols[i];
+      front += pom(px, lidY-r*.55-(i%2?rnd(4,10):0), r, col, fz);
+    }
+  } else if(main==="criatura"){
+    const col = pick([["#2fb34a"],["#9b6bf0"],["#4cc3e6"],["#f06aa8"],["#ff8c42"]]);
+    const cy = lidY-18, r = 21;
+    const kind = pick(["gato","bicho"]);
+    if(kind==="gato") front += `<path d="M48 ${cy-12} l-4 -16 l14 8z M80 ${cy-12} l4 -16 l-14 8z" fill="${col[0]}" stroke="#0d3b1a" stroke-width="1.2" stroke-opacity=".6"/>`;
+    front += plainPom(64, cy, r, col, fz);
+    if(kind==="gato"){
+      front += `<path d="M53 ${cy-6} l7 4 M75 ${cy-6} l-7 4" stroke="#111" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+                <path d="M57 ${cy+7} q3.5 4 7 0 q3.5 4 7 0" stroke="#111" stroke-width="1.8" fill="none" opacity=".8"/>`;
+    } else {
+      front += `<circle cx="55" cy="${cy-6}" r="5" fill="#111"/><circle cx="73" cy="${cy-6}" r="5" fill="#111"/><circle cx="53.5" cy="${cy-7.5}" r="1.3" fill="#fff" opacity=".6"/>
+                <path d="M54 ${cy+6} l5 -5 l5 5 l5 -5 l5 5" stroke="#111" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`;
+      if(Math.random()<.6){ for(let i=0;i<22;i++){ front += `<line x1="82" y1="${cy-10}" x2="${(96+rnd(0,18)).toFixed(1)}" y2="${(cy-24-rnd(0,14)).toFixed(1)}" stroke="${pick(["#e2557a","#4cc3e6","#c0c4cc","#9b5de5","#5bd17a"])}" stroke-width=".9"/>`; } }
+    }
+  } else if(main==="sombrero"){
+    const hc = pick(["#6b4a3a","#2b2b2b","#3d2f6b","#7a2b2b"]);
+    front += `<rect x="42" y="${lidY-34}" width="44" height="36" rx="3" fill="${hc}"/>
+              <rect x="42" y="${lidY-34}" width="44" height="36" rx="3" fill="#fff" opacity=".12"/>
+              <path d="M44 ${lidY-30} l40 4 M46 ${lidY-6} l36 -3" stroke="#fff" stroke-width=".7" opacity=".5"/>`;
+  } else if(main==="origami"){
+    back += `<polygon points="46,${lidY+2} 52,${lidY-40} 62,${lidY+2}" fill="#ff6a2b"/><polygon points="66,${lidY+2} 82,${lidY-36} 80,${lidY+2}" fill="#ff7a3d"/><polygon points="52,${lidY-40} 54,${lidY-12} 62,${lidY+2}" fill="#000" opacity=".1"/>`;
+    const cols = shuffle(POM_COLORS);
+    for(let i=0;i<3;i++) front += pom(44+i*20, lidY-8-(i===1?8:0), rnd(12,16), cols[i], fz);
+  }
+  // extras sobre la tapa
+  if(plan.lentejuelasTapa !== undefined ? plan.lentejuelasTapa : Math.random()<.3) for(let k=0;k<rnd(2,4);k++) front += sequin(rnd(x0+12,x0+w-12), lidY+rnd(3,9), rnd(4,6), pick(["#d0d4da","#4cc3e6","#e1262c","#c9a227","#9b2bd0"]));
+  // cuncuna de pompones colgando (a veces)
+  if(plan.cuncuna !== undefined ? plan.cuncuna : Math.random()<.14){
+    const cols = shuffle(POM_COLORS); let px = x0+w-6, py = lidY-4;
+    for(let i=0;i<5;i++){ front += plainPom(px, py, 8.5, cols[i], fz); px += rnd(5,9); py += rnd(12,17); }
+  }
+
+  return `<svg viewBox="0 -90 128 280" aria-hidden="true">${glass}${body}${wrap}<g class="lid">${back}${lid}${front}</g></svg>`;
+}
+
+/* ---------- papel ---------- */
+const LUSTRE = { blanco:"#f4f3ef", azul:"#2f55c0", celeste:"#66bde0", amarillo:"#efcd4e", rosado:"#e990b5",
+  "verde-oscuro":"#1f7f60", rojo:"#c4373c", negro:"#232323", naranjo:"#ee8640", verde:"#45a85a", morado:"#7a4cbc",
+  "azul-oscuro":"#22307a", "verde-claro":"#93cf86" };
+const DARK_PAPERS = ["azul","verde-oscuro","rojo","negro","morado","azul-oscuro"];
+const LIGHT_INKS = ["#f5f5f5","#ffe44d","#9ff0ff"];
+
+function edgePath(W,H,jag,skew){
+  const pts=[]; const step = 16;
+  const j = ()=>rnd(-jag,jag);
+  for(let x=0;x<=W;x+=step) pts.push([x, 0 + j() + (x/W)*skew]);
+  for(let y=step;y<=H;y+=step) pts.push([W + j(), y + j()]);
+  for(let x=W-step;x>=0;x-=step) pts.push([x, H + j() - (x/W)*skew*.4]);
+  for(let y=H-step;y>0;y-=step) pts.push([0 + j(), y + j()]);
+  return "M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")+"Z";
+}
+let CR = {id:"", band:30};
+function crease(x1,y1,x2,y2,dark,minor){
+  const len = Math.hypot(x2-x1,y2-y1), ang = Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  const band = (minor? .35 : 1) * CR.band * rnd(.8,1.2);
+  const mountain = Math.random()<.5;
+  const up = mountain ? "dkUp" : "ltUp", down = mountain ? "ltDown" : "dkDown";
+  const jit = rnd(-1.2,1.2);
+  return `<g transform="translate(${x1.toFixed(1)} ${y1.toFixed(1)}) rotate(${ang.toFixed(2)})">
+    ${minor ? "" : `<rect x="0" y="${(-band).toFixed(1)}" width="${len.toFixed(1)}" height="${band.toFixed(1)}" fill="url(#${CR.id}${up})"/>
+    <rect x="0" y="0" width="${len.toFixed(1)}" height="${band.toFixed(1)}" fill="url(#${CR.id}${down})"/>`}
+    <path d="M0 0 Q${(len/2).toFixed(1)} ${jit.toFixed(1)} ${len.toFixed(1)} 0" stroke="#000" stroke-opacity="${minor? .1 : dark? .3 : .2}" stroke-width="1" fill="none"/>
+    <path d="M0 1.1 Q${(len/2).toFixed(1)} ${(jit+1.1).toFixed(1)} ${len.toFixed(1)} 1.1" stroke="#fff" stroke-opacity="${minor? .25 : dark? .3 : .7}" stroke-width=".9" fill="none"/>
+  </g>`;
+}
+function crinkle(x,y,size,dark){
+  let o = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size*.9).toFixed(1)}" fill="url(#${CR.id}blob)"/>`;
+  const n = Math.floor(rnd(3,6));
+  for(let i=0;i<n;i++){
+    const a = rnd(0,Math.PI*2), l = size*rnd(.5,1.3), mx = x+Math.cos(a)*l*.5+rnd(-1.5,1.5), my = y+Math.sin(a)*l*.5+rnd(-1.5,1.5);
+    const ex = x+Math.cos(a)*l, ey = y+Math.sin(a)*l;
+    o += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#000" stroke-opacity="${dark?.28:.15}" stroke-width=".8" fill="none"/>
+          <path d="M${(x+1).toFixed(1)} ${(y+1).toFixed(1)} Q${(mx+1).toFixed(1)} ${(my+1).toFixed(1)} ${(ex+1).toFixed(1)} ${(ey+1).toFixed(1)}" stroke="#fff" stroke-opacity="${dark?.16:.38}" stroke-width=".7" fill="none"/>`;
+  }
+  return o;
+}
+function scribble(color){
+  let d = "M2 10"; for(let i=0;i<26;i++) d += ` L${(4+i*3.6+rnd(-2,2)).toFixed(1)} ${(i%2? rnd(1,5): rnd(14,19)).toFixed(1)}`;
+  let d2 = "M3 6"; for(let i=0;i<22;i++) d2 += ` L${(5+i*4.2).toFixed(1)} ${(i%2? rnd(3,8): rnd(11,17)).toFixed(1)}`;
+  return `<svg viewBox="0 0 100 20" style="width:3.6em;height:.95em;vertical-align:middle;overflow:visible"><path d="${d}" stroke="${color}" stroke-width="3.2" fill="none" stroke-linejoin="round"/><path d="${d2}" stroke="${color}" stroke-width="2.6" fill="none"/></svg>`;
+}
+
+function fitText(el){
+  const t = el.querySelector(".txt"); if(!t) return;
+  if(!t.dataset.fs0) t.dataset.fs0 = t.style.fontSize;
+  t.style.fontSize = t.dataset.fs0;
+  let fs = parseFloat(t.style.fontSize);
+  const ac = t.style.alignContent; t.style.alignContent = "flex-start";
+  for(let i=0;i<40 && (t.scrollHeight > t.clientHeight+4 || t.scrollWidth > t.clientWidth+8); i++){ fs *= .93; t.style.fontSize = fs.toFixed(1)+"px"; }
+  t.style.alignContent = ac;
+}
+function makePaper(p, maxW){
+  const id = "p"+(uid++);
+  const seed = Math.floor(rnd(1,999));
+  const lustre = p.soporte==="lustre";
+  const colorName = lustre ? (p.color || pick(["azul","celeste","amarillo","rosado","verde-oscuro","rojo","naranjo","morado"])) : null;
+  const colorHex = lustre ? LUSTRE[colorName] : null;
+  const writtenOnColor = lustre && p.lado==="color";
+  const g = p.gesto || "liso";
+
+  let W = Math.round(maxW*(p.tamano||1)), H;
+  if(lustre){ H = W; if(p.corte) H = Math.round(W*p.corte); }
+  else { H = Math.round((p.soporte==="volante" || g==="doblado-dos") ? W*0.5 : W*0.82); if(p.corte) H = Math.round(W*p.corte); }
+  if(H > W*1.0) H = W;
+
+  const crumple = g.startsWith("arrugado") || !!p.arrugado, strong = g==="arrugado" || p.arrugado==="fuerte";
+
+  // base del soporte
+  let base = "#fbfaf6", extra = "";
+  if(lustre){
+    base = writtenOnColor ? colorHex : "#fbfbf8";
+  } else if(p.soporte==="volante"){
+    base = "#f6f3ee";
+    const cols=["#e8a08f","#9ec3e3","#b6dca0","#f0d48a","#9aa7b8"];
+    for(let i=0;i<9;i++) extra += `<rect x="${rnd(0,W*.9).toFixed(0)}" y="${rnd(0,H*.9).toFixed(0)}" width="${rnd(W*.08,W*.3).toFixed(0)}" height="${rnd(H*.06,H*.28).toFixed(0)}" fill="${pick(cols)}" opacity="${rnd(.18,.34).toFixed(2)}" filter="url(#${id}blur)"/>`;
+  } else if(p.soporte==="reciclado"){ base = "#ecebe8"; }
+  else if(p.soporte==="cuaderno"){
+    for(let y=H*.12;y<H;y+=H*.09) extra += `<line x1="0" x2="${W}" y1="${y.toFixed(0)}" y2="${y.toFixed(0)}" stroke="#7fa6d6" stroke-width="1" opacity=".55"/>`;
+    extra += `<line x1="${W*.1}" x2="${W*.1}" y1="0" y2="${H}" stroke="#e07a7a" stroke-width="1.2" opacity=".55"/>`;
+  }
+  const darkBase = writtenOnColor && DARK_PAPERS.includes(colorName);
+
+  // pliegues según el gesto
+  CR = {id, band: Math.min(W,H)*.09};
+  let folds = "";
+  if(p.pliegues){
+    const [cols,rows] = p.pliegues;
+    for(let k=1;k<cols;k++) folds += crease(W*k/cols+rnd(-2,2),0,W*k/cols+rnd(-2,2),H,darkBase);
+    for(let k=1;k<rows;k++) folds += crease(0,H*k/rows+rnd(-2,2),W,H*k/rows+rnd(-2,2),darkBase);
+  } else if(g==="acordeon"){
+    const n = p.pleats || 12, b0 = CR.band; CR.band = W/n*.55;
+    for(let k=1;k<n;k++) folds += crease(W*k/n+rnd(-3,3),0,W*k/n+rnd(-4,4),H,darkBase);
+    CR.band = b0;
+  } else if(g==="doblado-triangulo"){
+    folds += crease(W/2+rnd(-3,3),0,W/2+rnd(-3,3),H,darkBase) + crease(0,H/2+rnd(-3,3),W,H/2+rnd(-3,3),darkBase) + crease(0,H,W,0,darkBase);
+  } else if(g==="doblado" || g==="doblado-dos"){
+    folds += crease(W/2+rnd(-3,3),0,W/2+rnd(-3,3),H,darkBase);
+    if(g==="doblado") folds += crease(0,H/2+rnd(-3,3),W,H/2+rnd(-3,3),darkBase);
+    if(g==="doblado" && Math.random()<.5) folds += crease(W/4+rnd(-3,3),0,W/4+rnd(-3,3),H,darkBase);
+    folds += `<rect x="${W/2}" width="${W/2}" height="${H}" fill="#000" opacity=".03"/>`;
+  } else if(g==="triangular"){
+    folds += crease(0,0,W,H,darkBase) + crease(W,0,0,H,darkBase) + crease(W/2,0,W/2,H,darkBase);
+  } else if(g==="rectangulo"){
+    for(let k=1;k<4;k++) folds += crease(0,H*k/4+rnd(-2,2),W,H*k/4+rnd(-2,2),darkBase);
+    folds += crease(W/2,0,W/2,H,darkBase);
+  } else if(g.startsWith("origami")){
+    for(let k=1;k<4;k++){ folds += crease(W*k/4,0,W*k/4,H,darkBase) + crease(0,H*k/4,W,H*k/4,darkBase); }
+    folds += crease(0,0,W,H,darkBase) + crease(W,0,0,H,darkBase);
+    for(let k=0;k<6;k++){ const a=rnd(0,W), b=rnd(0,H); folds += crease(a,b,a+rnd(-W*.3,W*.3),b+rnd(-H*.3,H*.3),darkBase,true); }
+  }
+  if(p.mitad) folds += crease(0,H/2+rnd(-3,3),W,H/2+rnd(-3,3),darkBase);
+  if(p.diagonal) folds += crease(0,H,W,0,darkBase);
+  // arruguitas en esquinas y cruces de pliegues
+  if(!crumple && g!=="liso" && p.forma!=="cuarto" && p.forma!=="sacado"){
+    const pts = [[rnd(6,22),rnd(6,22)],[W-rnd(6,22),rnd(6,22)],[W-rnd(6,22),H-rnd(6,22)],[rnd(6,22),H-rnd(6,22)]].filter(()=>Math.random()<.75);
+    if(g==="doblado"||g==="triangular"||g==="doblado-dos"||g==="doblado-triangulo") pts.push([W/2,H/2]);
+    if(p.pliegues){ const [c,r]=p.pliegues; for(let a=1;a<c;a++){ pts.push([W*a/c,rnd(2,5)],[W*a/c,H-rnd(2,5)]); for(let b=1;b<r;b++) if(Math.random()<.45) pts.push([W*a/c,H*b/r]); } }
+    if(g==="doblado"||g==="doblado-dos"){ pts.push([W/2,rnd(2,6)],[W/2,H-rnd(2,6)]); if(g==="doblado") pts.push([rnd(2,6),H/2],[W-rnd(2,6),H/2]); }
+    if(g==="rectangulo") for(let k=1;k<4;k++) pts.push([W/2,H*k/4],[rnd(2,6),H*k/4],[W-rnd(2,6),H*k/4]);
+    if(g.startsWith("origami")) for(let a=1;a<4;a++) for(let b=1;b<4;b++) if(Math.random()<.6) pts.push([W*a/4,H*b/4]);
+    pts.forEach(([x,y])=>{ folds += crinkle(x+rnd(-3,3), y+rnd(-3,3), Math.min(W,H)*rnd(.035,.06), darkBase); });
+  }
+  // puntos de plumón en el borde
+  let puntos = "";
+  if(p.extras && p.extras.includes("puntos-borde")){
+    const step = 13, inset = 7, dot = (x,y)=>`<circle cx="${(x+rnd(-1.5,1.5)).toFixed(1)}" cy="${(y+rnd(-1.5,1.5)).toFixed(1)}" r="${rnd(1.6,2.6).toFixed(1)}" fill="#141414"/>`;
+    for(let x=inset;x<=W-inset;x+=step){ puntos += dot(x,inset) + dot(x,H-inset); }
+    for(let y=inset+step;y<=H-inset-step;y+=step){ puntos += dot(inset,y) + dot(W-inset,y); }
+  }
+  // líneas decorativas en las esquinas
+  let esquinas = "";
+  if(p.extras && p.extras.includes("lineas-esquinas")){
+    const L = Math.min(W,H)*.14, o = 8;
+    [[o,o,1,1],[W-o,o,-1,1],[W-o,H-o,-1,-1],[o,H-o,1,-1]].forEach(([x,y,dx,dy])=>{
+      for(let k=0;k<3;k++){ const d=k*5; esquinas += `<path d="M${x+dx*d} ${y+dy*(L-d*1.5)} L${x+dx*d} ${y+dy*d} L${x+dx*(L-d*1.5)} ${y+dy*d}" stroke="#1d1d22" stroke-width="1.3" fill="none" opacity=".85"/>`; }
+    });
+  }
+  // borrones
+  let borrones = "";
+  if(p.extras && p.extras.includes("borrones")){
+    for(let k=0;k<4;k++) borrones += `<ellipse cx="${rnd(W*.2,W*.8).toFixed(0)}" cy="${rnd(H*.2,H*.8).toFixed(0)}" rx="${rnd(W*.05,W*.12).toFixed(0)}" ry="${rnd(H*.03,H*.07).toFixed(0)}" fill="#2b2b3a" opacity="${rnd(.12,.22).toFixed(2)}" filter="url(#${id}blur)" transform="rotate(${rnd(-20,20).toFixed(0)} ${W/2} ${H/2})"/>`;
+  }
+  // borde pintado
+  let borde = p.borde ? `<path d="${edgePath(W,H,1.5,0)}" fill="none" stroke="${p.borde}" stroke-width="${rnd(7,10).toFixed(1)}" stroke-linejoin="round" opacity=".92"/>` : "";
+  // glitter
+  let glitter = "";
+  if(p.extras && p.extras.includes("glitter")){
+    for(let k=0;k<90;k++){ const cx=rnd(0,W), cy=rnd(0,H); if(Math.random()<.6 && cx>W*.12 && cx<W*.88 && cy>H*.15 && cy<H*.85) continue;
+      glitter += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rnd(.6,1.6).toFixed(1)}" fill="${pick(["#ffd84d","#ff4fa3","#c0f0ff","#ffffff","#b6ff6b"])}" opacity=".95"/>`; }
+  }
+
+  const surf = strong ? 7 : 3.5, freq = strong ? .016 : .011;
+  const jag = crumple ? (strong?7:4) : p.corteMano ? 4 : lustre ? 1.6 : 2;
+  const clip = p.forma==="sacado" ? `M${rnd(-1,1)} 0 L${W} ${rnd(-1,1)} L${W+rnd(-1,1)} ${H} L${(W*.34).toFixed(1)} ${H} L${(W*.33).toFixed(1)} ${(H*.6).toFixed(1)} L${rnd(-1,1)} ${(H*.6+rnd(-2,2)).toFixed(1)} Z`
+    : p.forma==="cuarto" ? `M0 ${H} L0 ${rnd(-2,2).toFixed(1)} A${W} ${H} 0 0 1 ${W} ${H} Z`
+    : edgePath(W,H, jag, lustre ? rnd(-3,3) : g.startsWith("doblado") ? rnd(-10,10) : rnd(-4,4));
+
+  // esquina doblada que deja ver el otro lado del lustre
+  let ear = "";
+  if(lustre){
+    const s = W*rnd(.09,.14), other = writtenOnColor ? "#fbfbf8" : colorHex;
+    const c = pick(p.forma==="sacado" ? ["tl","tr","br"] : ["tl","tr","br","bl"]);
+    const P = {tl:[[0,0],[s,0],[0,s]], tr:[[W,0],[W-s,0],[W,s]], br:[[W,H],[W-s,H],[W,H-s]], bl:[[0,H],[s,H],[0,H-s]]}[c];
+    const fold = {tl:[[s,0],[s,s],[0,s]], tr:[[W-s,0],[W-s,s],[W,s]], br:[[W-s,H],[W-s,H-s],[W,H-s]], bl:[[s,H],[s,H-s],[0,H-s]]}[c];
+    ear = `<polygon points="${P.map(q=>q.join(",")).join(" ")}" fill="#e9e4da"/><polygon points="${fold.map(q=>q.map((v,i)=>v+(i?2.5:1.5)).join(",")).join(" ")}" fill="#000" opacity=".18" filter="url(#${id}blur)"/><polygon points="${fold.map(q=>q.join(",")).join(" ")}" fill="${other}" stroke="#000" stroke-opacity=".15"/><polygon points="${fold.map(q=>q.join(",")).join(" ")}" fill="url(#${id}gloss)"/>`;
+  }
+
+  const svg = `
+  <svg class="sheet" viewBox="-12 -12 ${W+24} ${H+24}" width="${W+24}" height="${H+24}" style="left:-12px;top:-12px">
+    <defs>
+      <linearGradient id="${id}gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="${id}dkUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${darkBase?.22:.11}"/></linearGradient>
+      <linearGradient id="${id}dkDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="${darkBase?.2:.09}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${id}ltUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="${darkBase?.1:.35}"/></linearGradient>
+      <linearGradient id="${id}ltDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${darkBase?.12:.4}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <radialGradient id="${id}blob"><stop offset="0" stop-color="#000" stop-opacity="${darkBase?.2:.1}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <filter id="${id}fib"><feTurbulence type="fractalNoise" baseFrequency="1.6 .3" numOctaves="1" seed="${seed}"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .52"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="${id}blur"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="${id}cr" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="${crumple?freq:.0045}" numOctaves="${crumple?5:2}" seed="${seed}" result="t"/>
+        <feDiffuseLighting in="t" surfaceScale="${crumple?surf:3}" lighting-color="#ffffff" result="l"><feDistantLight azimuth="${rnd(200,250).toFixed(0)}" elevation="${crumple?48:58}"/></feDiffuseLighting>
+        <feComposite in="l" in2="SourceGraphic" operator="in"/>
+      </filter>
+      <filter id="${id}spk"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${seed}"/>
+        <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .35  0 0 0 0 .35  0 0 0 -1.6 .95"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <clipPath id="${id}clip"><path d="${clip}"/></clipPath>
+      <filter id="${id}sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="${crumple?5:3}" stdDeviation="${crumple?6:4}" flood-opacity=".3"/></filter>
+    </defs>
+    <g filter="url(#${id}sh)"><path d="${clip}" fill="${base}"/></g>
+    <g clip-path="url(#${id}clip)">
+      <rect width="${W}" height="${H}" fill="${base}"/>
+      ${extra}
+      ${p.soporte==="reciclado" ? `<rect width="${W}" height="${H}" fill="#fff" filter="url(#${id}spk)"/>` : ""}
+      ${(p.extras||[]).includes("tachones-fondo") ? (()=>{ let o=""; for(let k=0;k<2;k++){ const x=rnd(W*.05,W*.55), y=rnd(H*.08,H*.7), w=rnd(W*.25,W*.4); let d=`M${x} ${y}`; for(let i=0;i<22;i++) d+=` L${(x+i*w/22).toFixed(1)} ${(y+(i%2?rnd(0,6):rnd(14,22))).toFixed(1)}`; o+=`<path d="${d}" stroke="#1d1d22" stroke-width="2.4" fill="none" opacity=".85"/>`;} return o; })() : ""}
+      ${lustre ? `<rect width="${W}" height="${H}" fill="#fff" filter="url(#${id}fib)" opacity="${darkBase?.07:.13}"/>` : ""}
+      ${folds}${glitter}
+      <rect width="${W}" height="${H}" fill="#fff" filter="url(#${id}cr)" style="mix-blend-mode:multiply" opacity="${crumple?(strong?.95:.75):(darkBase?.22:.32)}"/>
+      ${borde}${puntos}${esquinas}${borrones}${ear}
+    </g>
+  </svg>`;
+
+  // mano sorteada; la tinta se respeta si es dato
+  const mano = pick(p.instrumento ? MANOS.filter(m=>m.i.includes(p.instrumento)) : MANOS);
+  const tinta = p.tinta || (p.instrumento==="mina" ? "#3d3e44" : colorName==="negro" && writtenOnColor ? pick(LIGHT_INKS) : darkBase ? pick(["#111","#161616","#0d1030"]) : pick(TINTAS));
+  const caps = p.caps || mano.caps || Math.random()<.35;
+  const len = p.texto.length;
+  const area = (H/W);
+  let fs = W * (len<15 ? .14 : len<40 ? .09 : len<90 ? .068 : len<150 ? .056 : .046) * mano.s;
+  fs *= Math.min(1, Math.sqrt(area/0.8));
+  if(H < W*.45) fs *= .9;
+  const raw = caps ? p.texto.toUpperCase() : p.texto;
+  const words = raw.split(/(\n| )/).filter(w=>w!==" " && w!=="");
+  let html = "";
+  for(const wd of words){
+    if(wd==="\n"){ html += `<span style="flex-basis:100%;height:.25em;margin:0"></span>`; continue; }
+    const low = wd.toLowerCase();
+    if(low.startsWith("[tachado]")){ html += `<span>${scribble(tinta)}${wd.slice(9)}</span>`; continue; }
+    if(low.startsWith("[nombre]")){ html += `<span class="cinta" style="transform:rotate(${rnd(-5,5).toFixed(1)}deg)"></span><span style="margin-left:-.25em">${wd.slice(8)}</span>`; continue; }
+    html += `<span style="transform:translateY(${rnd(-2.5,2.5).toFixed(1)}px) rotate(${rnd(-3,3).toFixed(1)}deg)">${wd.replace(/</g,"&lt;")}</span>`;
+  }
+  // dibujitos en las esquinas
+  let doodles = "";
+  if(p.extras && p.extras.includes("dibujos")){
+    const dd = [`<path d="M10 18 c-9 -6 -8 -14 -2 -14 c2 0 2 2 2 3 c0 -1 0 -3 2 -3 c6 0 7 8 -2 14z"/>`,
+                `<path d="M10 2 l2.5 6 h6.5 l-5 4 l2 6.5 l-6 -4 l-6 4 l2 -6.5 l-5 -4 h6.5z"/>`,
+                `<circle cx="10" cy="10" r="7"/><path d="M7 8 v1 M13 8 v1 M6.5 12 q3.5 3 7 0"/>`];
+    [["6%","8%"],["80%","72%"]].forEach(([l,t])=>{
+      doodles += `<svg viewBox="0 0 20 20" style="position:absolute;left:${l};top:${t};width:${(W*.08).toFixed(0)}px;transform:rotate(${rnd(-20,20).toFixed(0)}deg)" fill="none" stroke="${tinta}" stroke-width="1.6" stroke-linecap="round">${pick(dd)}</svg>`;
+    });
+  }
+
+  const el = document.createElement("div");
+  el.className = "paper";
+  el.style.width = W+"px"; el.style.height = H+"px";
+  el.innerHTML = svg + `
+    <svg width="0" height="0" style="position:absolute"><filter id="${id}warp"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="${crumple?(strong?9:5):2}"/></filter></svg>
+    ${doodles}
+    ${MOSTRAR_CURSO && p.curso ? `<div class="tag" style="${p.forma==="cuarto" ? "left:3%;right:auto;top:10%;" : ""}transform:rotate(${rnd(-6,6).toFixed(1)}deg)">${p.curso}</div>` : ""}
+    <div class="txt" style="${p.lineas===1 ? "flex-wrap:nowrap;white-space:nowrap;" : ""}${p.forma==="sacado" ? `padding:${(H*.13).toFixed(0)}px ${(W*.06).toFixed(0)}px ${(H*.42).toFixed(0)}px ${(W*.05).toFixed(0)}px;` : p.forma==="cuarto" ? "padding:34% 30% 6% 7%;" : H < W*.42 ? "padding:3% 6%;" : p.posicion==="arriba" ? "padding:7% 17% 70% 7%;" : ""}font-family:'${mano.f}',cursive;font-weight:${mano.w||400};font-size:${fs.toFixed(1)}px;color:${tinta};justify-content:${pick(["flex-start","flex-start","center"])};transform:rotate(${rnd(-3.5,3.5).toFixed(1)}deg);filter:url(#${id}warp);opacity:${p.instrumento==="mina" ? .82 : .94}">${html}</div>`;
+  return el;
+}
+
+/* ---------- figuras de origami (se ven antes de desdoblarse) ---------- */
+function origamiFigure(p, size){
+  const c = LUSTRE[p.color] || LUSTRE[pick(["azul","rosado","verde-oscuro","amarillo"])];
+  const w = Math.min(size, 300), h = w*.8;
+  let inner = "";
+  if(p.gesto==="origami-estrella"){
+    inner = `<polygon points="120.0,25.0 137.6,70.7 186.6,73.4 148.5,104.3 161.1,151.6 120.0,125.0 78.9,151.6 91.5,104.3 53.4,73.4 102.4,70.7" fill="${c}"/><polygon points="120,95 120.0,25.0 137.6,70.7" fill="#000" opacity=".16"/><polygon points="120,95 186.6,73.4 148.5,104.3" fill="#000" opacity=".16"/><polygon points="120,95 161.1,151.6 120.0,125.0" fill="#000" opacity=".16"/><polygon points="120,95 78.9,151.6 91.5,104.3" fill="#000" opacity=".16"/><polygon points="120,95 53.4,73.4 102.4,70.7" fill="#000" opacity=".16"/>`;
+  } else if(p.gesto==="origami-grulla"){
+    inner = `<polygon points="100,104 58,18 120,96" fill="${c}"/>
+      <polygon points="140,104 186,24 120,96" fill="${c}"/>
+      <polygon points="140,104 186,24 120,96" fill="#000" opacity=".2"/>
+      <polygon points="120,150 92,112 120,92 148,112" fill="${c}"/>
+      <polygon points="120,150 148,112 120,92" fill="#000" opacity=".14"/>
+      <polygon points="98,116 34,66 40,61 106,106" fill="${c}"/>
+      <polygon points="34,66 22,80 40,61" fill="${c}"/>
+      <polygon points="142,116 214,70 208,64 134,106" fill="${c}"/>
+      <polygon points="142,116 214,70 208,64 134,106" fill="#000" opacity=".18"/>
+      <line x1="120" y1="92" x2="120" y2="150" stroke="#fff" stroke-opacity=".35"/>`;
+  } else if(p.gesto==="origami-rana"){
+    inner = `<polygon points="120,40 175,110 120,150 65,110" fill="${c}"/>
+      <polygon points="120,40 175,110 120,150" fill="#000" opacity=".15"/>
+      <polygon points="65,110 30,150 70,135" fill="${c}"/>
+      <polygon points="175,110 210,150 170,135" fill="${c}"/>
+      <polygon points="175,110 210,150 170,135" fill="#000" opacity=".2"/>
+      <polygon points="95,70 80,45 108,58" fill="${c}"/>
+      <polygon points="145,70 160,45 132,58" fill="${c}"/>
+      <polygon points="145,70 160,45 132,58" fill="#000" opacity=".2"/>
+      <circle cx="104" cy="78" r="3" fill="#111" opacity=".6"/><circle cx="136" cy="78" r="3" fill="#111" opacity=".6"/>
+      <line x1="120" y1="40" x2="120" y2="150" stroke="#fff" stroke-opacity=".35"/>`;
+  } else if(p.gesto==="origami-avion"){
+    inner = `<polygon points="20,95 225,60 95,120" fill="${c}"/>
+      <polygon points="95,120 225,60 120,150" fill="${c}"/>
+      <polygon points="95,120 225,60 120,150" fill="#000" opacity=".22"/>
+      <polygon points="95,120 120,150 105,165" fill="${c}"/>
+      <polygon points="95,120 120,150 105,165" fill="#000" opacity=".3"/>
+      <line x1="95" y1="120" x2="225" y2="60" stroke="#fff" stroke-opacity=".4"/>`;
+  } else if(p.gesto==="origami-barco"){
+    inner = `<polygon points="20,120 220,120 190,160 50,160" fill="${c}"/>
+      <polygon points="20,120 220,120 190,160 50,160" fill="#000" opacity=".12"/>
+      <polygon points="70,120 120,30 170,120" fill="${c}"/>
+      <polygon points="120,30 170,120 120,120" fill="#000" opacity=".14"/>
+      <polygon points="20,120 70,120 50,160" fill="#fff" opacity=".18"/>
+      <line x1="120" y1="30" x2="120" y2="120" stroke="#000" stroke-opacity=".2"/>`;
+  } else {
+    inner = `<polygon points="110,170 82,52 128,170" fill="${c}"/>
+      <polygon points="120,170 122,20 150,170" fill="${c}"/>
+      <polygon points="122,20 150,170 136,170" fill="#000" opacity=".18"/>
+      <polygon points="140,170 178,40 168,170" fill="${c}"/>
+      <polygon points="178,40 168,170 160,170" fill="#000" opacity=".22"/>
+      <polygon points="100,170 60,70 118,170" fill="${c}"/>
+      <polygon points="60,70 118,170 104,170" fill="#fff" opacity=".12"/>
+      <line x1="122" y1="20" x2="124" y2="170" stroke="#fff" stroke-opacity=".35"/>`;
+  }
+  const el = document.createElement("div");
+  el.className = "origami";
+  el.innerHTML = `<svg viewBox="0 0 240 190" width="${w}" height="${h}"><ellipse cx="120" cy="176" rx="80" ry="8" fill="#000" opacity=".25"/>${inner}</svg><p>Se está desdoblando…</p>`;
+  return el;
+}
+
+/* ---------- sorteo sin correspondencia ---------- */
+let mazo = [];
+function sacar(){
+  if(!mazo.length) mazo = shuffle(PAPELITOS);
+  return mazo.pop();
+}
+
+/* ---------- montar repisa ---------- */
+const shelves = [document.getElementById("shelf1"), document.getElementById("shelf2")];
+const PLANES = planJars(N_FRASCOS);
+for(let i=0;i<N_FRASCOS;i++){
+  const b = document.createElement("button");
+  b.className = "jar"; b.setAttribute("aria-label","Abrir frasco");
+  b.innerHTML = jarSVG(PLANES[i]);
+  b.addEventListener("click", ()=>abrir(b));
+  shelves[i < Math.ceil(N_FRASCOS/2) ? 0 : 1].appendChild(b);
+}
+{
+  const n8 = PAPELITOS.filter(p=>p.curso==="8° básico").length, n2 = PAPELITOS.filter(p=>p.curso==="2° medio").length;
+  document.getElementById("count").textContent = `${PAPELITOS.length} papelitos de 8° básico y 2° medio, mezclados entre ${N_FRASCOS} frascos.` + (MOSTRAR_CURSO && (n8||n2) ? ` (${n8} de 8° básico, ${n2} de 2° medio)` : "");
+}
+
+/* ---------- modal ---------- */
+const overlay = document.getElementById("overlay"), slot = document.getElementById("slot");
+let frascoAbierto = null;
+function paperWidth(){ return Math.min(560, window.innerWidth - 60); }
+let origamiTimer = null;
+function animarDespliegue(el, p){
+  const g = p.gesto || "liso";
+  let c = 1, r = 1;
+  if(p.pliegues) [c,r] = p.pliegues;
+  else if(g==="doblado") [c,r] = [2,2];
+  else if(g==="doblado-dos") [c,r] = [2,1];
+  else if(g==="rectangulo") [c,r] = [2,4];
+  else if(g==="acordeon") [c,r] = [Math.min(p.pleats||10,10), p.mitad?2:1];
+  else if(g.startsWith("origami")) [c,r] = [4,4];
+  if(g.startsWith("arrugado") || p.arrugado==="fuerte") el.classList.add("desarrugar");
+  else if(g==="triangular" || g==="doblado-triangulo") el.classList.add("destriangular");
+  else if(c>1 || r>1){
+    el.style.setProperty("--sx", Math.max(1/c, .1)); el.style.setProperty("--sy", Math.max(1/r, .1));
+    el.classList.add("despliegue");
+  } else el.classList.add("pop");
+}
+function mostrar(p, saltarFigura){
+  clearTimeout(origamiTimer);
+  slot.innerHTML = "";
+  const poner = ()=>{ slot.innerHTML=""; const el = makePaper(p, paperWidth()); animarDespliegue(el, p); slot.appendChild(el); fitText(el); };
+  if(p.gesto && p.gesto.startsWith("origami") && !saltarFigura){
+    const fig = origamiFigure(p, paperWidth()*.6); fig.classList.add("pop"); slot.appendChild(fig);
+    origamiTimer = setTimeout(poner, 1700);
+  } else poner();
+}
+function abrir(b){
+  frascoAbierto = b;
+  b.classList.add("wobble","open");
+  setTimeout(()=>{ overlay.classList.add("show"); mostrar(sacar()); }, 380);
+}
+function cerrar(){
+  overlay.classList.remove("show");
+  if(frascoAbierto){ frascoAbierto.classList.remove("open","wobble"); frascoAbierto=null; }
+}
+document.getElementById("btnCerrar").onclick = cerrar;
+document.getElementById("btnOtro").onclick = ()=>mostrar(sacar());
+overlay.addEventListener("click", e=>{ if(e.target===overlay) cerrar(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrar(); });
+
+/* ---------- ver todos ---------- */
+const mesa = document.getElementById("mesa"), vistaFrascos = document.getElementById("vistaFrascos");
+function armarMesa(){
+  mesa.innerHTML = "";
+  const w = Math.min(320, window.innerWidth - 60);
+  shuffle(PAPELITOS).forEach(p=>{
+    const el = makePaper(p, w);
+    el.style.transform = `rotate(${rnd(-6,6).toFixed(1)}deg)`;
+    el.onclick = ()=>{ overlay.classList.add("show"); mostrar(p); };
+    mesa.appendChild(el); fitText(el);
+  });
+}
+document.getElementById("btnTodos").onclick = function(){
+  const on = this.getAttribute("aria-pressed")!=="true";
+  this.setAttribute("aria-pressed", on);
+  this.textContent = on ? "Volver a los frascos" : "Ver todos los papelitos";
+  mesa.classList.toggle("show", on);
+  vistaFrascos.style.display = on ? "none" : "";
+  if(on) armarMesa();
+};
+document.getElementById("btnAbout").onclick = function(){
+  const on = this.getAttribute("aria-pressed")!=="true";
+  this.setAttribute("aria-pressed", on);
+  document.getElementById("about").classList.toggle("show", on);
+};
+
+/* volver a dibujar la mesa cuando cargan las fuentes */
+document.fonts && document.fonts.ready.then(()=>{ document.querySelectorAll(".paper").forEach(fitText); });
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", ()=>document.querySelectorAll(".paper").forEach(fitText));
+</script>
+</body>
+</html>

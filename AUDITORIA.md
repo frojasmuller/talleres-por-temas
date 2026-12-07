@@ -63,7 +63,7 @@ Queda pendiente:
 Queda pendiente, para decidir:
 - **Pestañas vacías.** "Futuros" y "Cómo ven la adolescencia" dicen "Por agregar". Para alguien de afuera se ven como algo sin terminar. Conviene ocultarlas hasta tener el material.
 - **Títulos largos de pestaña.** "Lo que creen que piensan los adultos de su mundo digital" ocupa mucho en la barra. Se podría acortar.
-- **La repisa de frascos** sigue en otra página (otro artifact). Si el sitio se publica fuera de Claude, habrá que integrarla o copiarla al repositorio.
+- ~~**La repisa de frascos** sigue en otra página.~~ Resuelto: está en `frascos/index.html`, enlazada desde Emociones y con enlace de vuelta.
 
 ## Actualización: paleta y tipografías (7 de diciembre de 2026)
 

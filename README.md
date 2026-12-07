@@ -18,6 +18,7 @@ y luego abre `http://localhost:8000`.
 
 ```
 index.html      toda la página: textos, datos, estilos y código
+frascos/        la repisa de frascos-mochila (página propia, enlazada desde Emociones)
 tarjetas/       las 36 tarjetas del T4 y las 4 que crearon los estudiantes
 mundos/         fotos de los mundos digitales (T4); en mundos/t/, las miniaturas
 krafts/         fotos de los kraft-scentes (T2 a T6)
@@ -69,3 +70,7 @@ Antes de agregar material, revisa que:
 1. Trabaja en una rama propia (`git checkout -b nombre-del-cambio`).
 2. Haz cambios pequeños y describe en el commit qué cambiaste.
 3. Abre un pull request para que Fernanda lo revise antes de unirlo a `main`.
+
+## La repisa de frascos
+
+`frascos/index.html` es una página independiente: los papelitos están dentro del mismo archivo y cada vez que se abre uno se le asigna al azar una letra manuscrita, un color de tinta y una inclinación. Comparte la paleta y las tipografías del resto del sitio, salvo en los papelitos. También existe como artifact aparte en Claude; si se cambia una, hay que copiar el cambio a la otra.
