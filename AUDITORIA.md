@@ -64,3 +64,10 @@ Queda pendiente, para decidir:
 - **Pestañas vacías.** "Futuros" y "Cómo ven la adolescencia" dicen "Por agregar". Para alguien de afuera se ven como algo sin terminar. Conviene ocultarlas hasta tener el material.
 - **Títulos largos de pestaña.** "Lo que creen que piensan los adultos de su mundo digital" ocupa mucho en la barra. Se podría acortar.
 - **La repisa de frascos** sigue en otra página (otro artifact). Si el sitio se publica fuera de Claude, habrá que integrarla o copiarla al repositorio.
+
+## Actualización: paleta y tipografías (7 de diciembre de 2026)
+
+- Paleta nueva: #8FD5B7, #7ACBD0, #6394C0, #585FA5, #6C4F9A, con fondo #F3F6F7 y tinta #2B2748. El azul medio (#6394C0) no alcanza 4,5:1 ni con blanco ni con tinta oscura, así que solo se usa como decoración.
+- Tipografías: Crimson Pro (títulos), DM Sans (texto) y Patrick Hand (textos de chicas y chicos). Pasamos de 5 familias a 3; Caveat y Kalam salieron.
+- Se mantienen los colores que reproducen materiales reales (papel kraft, cordel, colores de las pancartas y de los platos).
+- axe-core: 0 violaciones en 11 vistas, en modo claro y oscuro.
