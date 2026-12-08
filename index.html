@@ -320,6 +320,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .nList li{font:400 18px/1.35 "Patrick Hand",cursive;color:var(--ink);padding:8px 0;border-top:1px dashed color-mix(in srgb,var(--muted) 35%,transparent)}
 .nList li small{display:block;font:500 12px/1.3 "DM Sans",sans-serif;color:var(--muted);margin-top:3px}
 .nCat details summary{cursor:pointer;font:600 14px "DM Sans",sans-serif;color:light-dark(var(--c5),#CDBDF0);padding:8px 0 2px}
+.necMesa{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;margin-top:18px;padding:8px 0}
+.necSq{border:0;border-radius:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;transform:rotate(var(--r));transition:transform .2s;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.necSq span{font:18px/1.05 "Patrick Hand",cursive;text-align:center}
+.necSq small{font:700 13px "DM Sans",sans-serif;margin-top:4px;opacity:.85}
+.necSq:hover,.necSq.on{transform:rotate(0) scale(1.06)}
+.necSq.on{outline:3px solid var(--ink);outline-offset:3px}
+.necSq:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -398,10 +406,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 const EJES=[
  ['adolescencia','Adolescencia','Los kraft-scentes que crearon los grupos, lo que les dicen, sus historias y cómo ven la adolescencia.','#8FD5B7',['t2','t3','t5','t6'],'Uno de los objetivos del ciclo de talleres era conocer cómo entienden y viven la adolescencia las y los estudiantes. Por eso, la adolescencia se volvió uno de los temas centrales que surgieron de esta intervención. En esta sección puedes conocer a los kraft-scentes que crearon en los talleres y leer cómo ven la adolescencia a partir de todo lo que hicieron.'],
+ ['emociones','Emociones y bienestar','Cómo quieren estar en el espacio, lo que les pesa y lo que sienten.','#D3C7E6',['t1','t3'],'A lo largo de los talleres, trabajamos en relación con el bienestar socioemocional de les estudiantes.</p><p class="sub">El primer taller, que daba inicio al ciclo, se abocó por completo a empezar a generar las confianzas y a construir un espacio grato para trabajar. Durante el taller 3, trabajamos explícitamente las emociones que asocian a la adolescencia y cómo lidiar con ellas de formas que no sean dañinas.</p><p class="sub">Más allá de talleres específicos, el bienestar socioemocional fue uno de los temas más frecuentes durante estos meses. En esta pestaña puedes explorarlo.'],
  ['mundos-digitales','Mundos digitales','Lo que salió sobre redes sociales, imágenes y algoritmos.','#7ACBD0',['t4','t5'],'Este eje agrupa todo lo que tiene relación con los mundos digitales de estudiantes de 8° básico y 2° medio. Está formado a partir del trabajo en los talleres 4 y 5. Pincha en las distintas pestañas para explorar cómo viven las redes sociales, qué piensan del funcionamiento de sus algoritmos y qué les importa de su vida digital.'],
  ['futuros','Futuros','Cómo se imaginan a los 30 años y qué le preguntarían a su yo del futuro.','#B1CAE3',['t6'],'El último taller tuvo como uno de sus objetivos proyectarse hacia el futuro para conocer sus expectativas y anhelos. El tema del futuro también se conversó en algunas entrevistas. Por ahora, esta pestaña se enfoca en lo producido en los talleres.'],
- ['mundo-adulto','Adultos','Lo que quieren que sepan los adultos de su vida y quienes toman decisiones sobre ellos.','#C3C6E8',['t1','t4','t6'],'Además de haberlo trabajado explícitamente en el taller 6, a lo largo de todo el ciclo y durante las entrevistas conversamos sobre su relación con los y las adultas que los rodean. Quienes participaron de los talleres y entrevistas tienen mucho que decirles a los adultos de sus vidas. En esta pestaña agrupo estos mensajes.'],
- ['emociones','Emociones y bienestar','Cómo quieren estar en el espacio, lo que les pesa y lo que sienten.','#D3C7E6',['t1','t3'],'A lo largo de los talleres, trabajamos en relación con el bienestar socioemocional de les estudiantes.</p><p class="sub">El primer taller, que daba inicio al ciclo, se abocó por completo a empezar a generar las confianzas y a construir un espacio grato para trabajar. Durante el taller 3, trabajamos explícitamente las emociones que asocian a la adolescencia y cómo lidiar con ellas de formas que no sean dañinas.</p><p class="sub">Más allá de talleres específicos, el bienestar socioemocional fue uno de los temas más frecuentes durante estos meses. En esta pestaña puedes explorarlo.']
+ ['mundo-adulto','Adultos','Lo que quieren que sepan los adultos de su vida y quienes toman decisiones sobre ellos.','#C3C6E8',['t1','t4','t6'],'Además de haberlo trabajado explícitamente en el taller 6, a lo largo de todo el ciclo y durante las entrevistas conversamos sobre su relación con los y las adultas que los rodean. Quienes participaron de los talleres y entrevistas tienen mucho que decirles a los adultos de sus vidas. En esta pestaña agrupo estos mensajes.']
 ];
 const SALE={t1:['emociones','mundo-adulto'],t2:['adolescencia'],t3:['emociones','adolescencia'],t4:['mundos-digitales','mundo-adulto'],t5:['mundos-digitales','adolescencia'],t6:['futuros','mundo-adulto','adolescencia']};
 let tallerAbierto=null,irEmp=null;
@@ -1333,14 +1341,13 @@ const NECESITA=[
 ];
 let necAbierto=null;
 function necesidades(){
- const tot=new Set(NECESITA.flatMap(g=>g[1].map(x=>x[0]))).size;
- const cols=['var(--c4)','var(--c2)','var(--c5)','var(--c1)','var(--c3)'];
- const nom=k=>(KRAFTS.find(x=>x.id===k)||SOLO_EMO[k]||{nombre:''}).nombre;
- const li=([k,t])=>`<li>${esc(t)}<small>${esc(nom(k))}</small></li>`;
+ const pal=[['var(--c4)','#fff'],['var(--c1)','#1f2a2a'],['var(--c5)','#fff'],['var(--c2)','#1f2a2a']];
  const st=NECESITA.map(g=>[g[0],g[1],new Set(g[1].map(x=>x[0])).size]).sort((a,b)=>b[2]-a[2]||b[1].length-a[1].length);
- return `<div class="necCats">${st.map(([l,t,n],i)=>`<div class="nCat" style="--ac:${cols[i%cols.length]}"><h3>${esc(l)}</h3><p class="aN">En ${n} ${n===1?'kraft-scente':'kraft-scentes'}</p><ul class="nList">${t.slice(0,3).map(li).join('')}</ul>${t.length>3?`<details><summary>Ver ${t.length-3} más</summary><ul class="nList">${t.slice(3).map(li).join('')}</ul></details>`:''}</div>`).join('')}</div><p class="note">Ordené las categorías según en cuántos kraft-scentes aparecen (de ${tot} que trabajaron esta parte). Debajo de cada idea va el nombre del kraft-scente.</p>`;
+ return `<div class="necMesa">${st.map(([l,t,n],i)=>{const d=Math.round(92+20*Math.sqrt(n)),r=(hsh(l)%7)-3,[bg,fg]=pal[i%pal.length];return `<button type="button" class="necSq${necAbierto===l?' on':''}" data-nec="${esc(l)}" style="width:${d}px;height:${d}px;--r:${r}deg;background:${bg};color:${fg}" aria-pressed="${necAbierto===l}"><span>${esc(l)}</span><small>${n}<span class="vh"> ${n===1?'kraft-scente':'kraft-scentes'}</span></small></button>`}).join('')}</div>
+ <div class="caja" id="necDet" aria-live="polite" style="margin-top:14px">${necDet()}</div><p class="note">El número de cada cuadrado indica en cuántos kraft-scentes aparece esa necesidad. Mientras más grande el cuadrado, en más kraft-scentes apareció.</p>`;
 }
-function necDet(){return ''}
+function necDet(){const g=NECESITA.find(x=>x[0]===necAbierto);if(!g)return '<p style="margin:0;color:var(--muted)">Toca una categoría para ver lo que escribieron o dibujaron.</p>';
+ return `<h3 style="margin:0 0 8px">${esc(g[0])}</h3><ul class="nList">${g[1].map(([k,t])=>`<li>${esc(t)}<small>${esc((KRAFTS.find(x=>x.id===k)||SOLO_EMO[k]||{nombre:''}).nombre)}</small></li>`).join('')}</ul>`}
 function empatia(){return `<div class="galeria" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));align-items:start">${KRAFTS.filter(k=>EMPATIA[k.id]).map(k=>`<details class="caja emp" data-k="${k.id}"><summary><b>${esc(k.nombre)}</b><p>${EMPATIA[k.id]?esc(EMPATIA[k.id]):'<span style="color:var(--muted)">Por agregar.</span>'}</p><span class="ver">Ver su historia</span></summary>
  <div class="empH"><img src="${k.pasos[6].foto||k.pasos[3].foto||k.pasos[2].foto}" alt="Foto del kraft-scente ${esc(k.nombre)}" loading="lazy" decoding="async"><dl class="ficha2">${k.ficha.map(([q,a])=>`<dt>${q}</dt><dd>${esc(a)}</dd>`).join('')}</dl><a class="btn sec" href="#kraft-${k.id}">Ver todo sobre ${esc(k.nombre)}</a></div></details>`).join('')}${Object.values(SOLO_EMO).map(x=>`<div class="caja emp"><b>${esc(x.nombre)}</b><p>${esc(x.emp)}</p></div>`).join('')}</div>`}
 function narracion(k){if(k.como)return k.como.map(p=>`<li>${esc(p)}</li>`).join('');return [2,3,4,5,6].map(n=>`<li><b>T${n}.</b> ${k.pasos[n].t}</li>`).join('')}
@@ -1389,7 +1396,7 @@ function landing(){
  <h2>Cómo se ordena esta página</h2>
  <ul>
   <li><b>Inicio:</b> los seis talleres colgados de un cordel. Al tocar uno, se ve qué hicimos y en qué temas quedó lo que salió.</li>
-  <li><b>Cinco temas:</b> Adolescencia, Mundos digitales, Futuros, Adultos, y Emociones y bienestar. Cada tema junta lo que salió de distintos talleres.</li>
+  <li><b>Cinco temas:</b> Adolescencia, Emociones y bienestar, Mundos digitales, Futuros y Adultos. Cada tema junta lo que salió de distintos talleres.</li>
   <li><b>Pestañas:</b> dentro de cada tema hay pestañas, una por actividad o tipo de material. Al final de cada pestaña hay un enlace a la siguiente.</li>
   <li><b>Los kraft-scentes:</b> cada personaje tiene su propia página, con lo que le fue pasando de taller en taller.</li>
  </ul>
@@ -1442,7 +1449,7 @@ document.addEventListener('click',e=>{
  const en=e.target.closest('[data-entrar]');if(en){vistoMem=true;try{LS&&LS.setItem(VISTO,'1')}catch(_){}if((en.getAttribute('href')||'')==='#sobre'){e.preventDefault();location.hash='#inicio'}}
  const ie=e.target.closest('[data-emp]');if(ie)irEmp=ie.dataset.emp;
  const fb=e.target.closest('.fotoBtn');if(fb){const c=document.getElementById('comoK');const ab=c.hidden;c.hidden=!ab;fb.setAttribute('aria-expanded',ab);fb.querySelector('span').textContent=ab?'Toca la foto para ocultar cómo lo crearon':'Toca la foto para ver cómo lo crearon';if(ab)c.scrollIntoView({behavior:'smooth'})}
- const nb=e.target.closest('[data-nec]');if(nb){necAbierto=nb.dataset.nec;document.getElementById('necDet').innerHTML=necDet();document.querySelectorAll('[data-nec]').forEach(x=>x.classList.toggle('on',x===nb))}
+ const nb=e.target.closest('[data-nec]');if(nb){necAbierto=nb.dataset.nec;document.getElementById('necDet').innerHTML=necDet();document.querySelectorAll('[data-nec]').forEach(x=>{x.classList.toggle('on',x===nb);x.setAttribute('aria-pressed',x===nb)})}
  const tb=e.target.closest('[data-taller]');if(tb){tallerAbierto=tallerAbierto===tb.dataset.taller?null:tb.dataset.taller;const p=document.getElementById('panelT');p.innerHTML=panelTaller();document.querySelectorAll('[data-taller]').forEach(x=>x.setAttribute('aria-expanded',x.dataset.taller===tallerAbierto));if(tallerAbierto)p.scrollIntoView({behavior:'smooth',block:'start'})}
  if(e.target.closest('.cerrar')){tallerAbierto=null;document.getElementById('panelT').innerHTML='';document.querySelectorAll('[data-taller]').forEach(x=>x.setAttribute('aria-expanded','false'))}
  const a=e.target.closest('a[data-s]');if(a)irA=+a.dataset.s;
