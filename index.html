@@ -360,7 +360,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 const EJES=[
  ['adolescencia','Adolescencia','Los kraft-scentes que crearon los grupos, lo que les dicen, sus historias y cómo ven la adolescencia.','#8FD5B7',['t2','t3','t5','t6'],'En esta página encuentras los kraft-scentes (adolescentes de papel kraft) creados por estudiantes en los talleres. Estos adolescentes fueron creados en el taller 2 y trabajados en los talleres 3, 5 y 6. Durante el taller 2, en grupos hicieron adolescentes, crearon su historia, definieron su género y respondieron qué le decían las redes sociales, sus familiares, sus profesores y sus pares. En los siguientes talleres fuimos agregándoles capas. Durante el taller 3 trabajamos las emociones y lo que necesita cada adolescente para lidiar con ellas de una manera que no sea dañina consigo mismo, con otras personas y con el entorno. El taller 5 lo dedicamos a crear sus redes sociales. Finalmente, durante el taller 6 los despedimos y algunos grupos los terminaron de decorar.'],
- ['mundos-digitales','Mundos digitales','Lo que salió sobre redes sociales, imágenes y algoritmos.','#7ACBD0',['t4','t5']],
+ ['mundos-digitales','Mundos digitales','Lo que salió sobre redes sociales, imágenes y algoritmos.','#7ACBD0',['t4','t5'],'Este eje agrupa todo lo que tiene relación con los mundos digitales de estudiantes de 8° básico y 2° medio. Está formado a partir del trabajo en los talleres 4 y 5. Pincha en las distintas pestañas para explorar cómo viven las redes sociales, qué piensan del funcionamiento de sus algoritmos y qué les importa de su vida digital.'],
  ['futuros','Futuros','Cómo se imaginan a los 30 años y qué le preguntarían a su yo del futuro.','#B1CAE3',['t6']],
  ['mundo-adulto','Mensajes al mundo adulto','Lo que quieren que sepan los adultos de su vida y quienes toman decisiones sobre ellos.','#C3C6E8',['t1','t4','t6']],
  ['emociones','Emociones y bienestar','Cómo quieren estar en el espacio, lo que les pesa y lo que sienten.','#D3C7E6',['t1','t3']]
@@ -387,7 +387,7 @@ function inicio(){
  <section class="band" style="margin-top:40px;padding-top:28px"><h2>Lo que salió, por temas</h2><div class="galeria">
  ${EJES.map(([id,n,d,c])=>`<a class="gcard" href="#${id}" style="background:${c}"><b>${n}</b><span>${d}</span></a>`).join('')}</div></section>`;
 }
-function cab(id){const e=EJES.find(x=>x[0]===id);return `<h1>${e[1]}</h1><p class="sub">${e[5]||e[2]}</p><p class="note">Sale de ${e[4].map(t=>T.find(x=>x.id===t).n.replace('Taller ','T')).join(', ')}.</p>`}
+function cab(id){const e=EJES.find(x=>x[0]===id);return `<h1>${e[1]}</h1><p class="sub">${e[5]||e[2]}</p>${e[5]?'':`<p class="note">Sale de ${e[4].map(t=>T.find(x=>x.id===t).n.replace('Taller ','T')).join(', ')}.</p>`}`}
 const S=([h,b])=>`<section class="band" style="margin-top:36px;padding-top:26px"><h2>${h}</h2>${b}</section>`;
 const PEND=t=>`<p class="sub" style="margin-top:0">${t}</p><p class="note">Por agregar.</p>`;
 /* ---------- Futuros: frascos de mensajes al futuro (T6) ---------- */
@@ -602,8 +602,10 @@ function abrirMundo(i){
 function cerrarMD(){const d=document.getElementById('mdModal');d.hidden=true;d.innerHTML='';document.body.style.overflow=''}
 function lightbox(f){const l=document.getElementById('mdLB');l.innerHTML=`<img loading="lazy" decoding="async" src="mundos/${f}.webp" alt="Mundo digital ampliado"><button class="cerrar" type="button" aria-label="Cerrar">×</button>`;l.hidden=false}
 function seccionTarjetas(){
- return `<p class="sub" style="margin-top:0">En el T4 pusimos ${TJ.length} tarjetas sobre la mesa. Cada une eligió las que conectaban con su experiencia en el mundo digital y armó con ellas su propio mundo digital: las pegó, las recortó, las redibujó o escribió sobre ellas. Cuando faltaba una, alguien hizo la suya. Las tarjetas más grandes son las que más se usaron.</p>
- <p class="note">Toca una tarjeta para darla vuelta. Las más chicas y pálidas no las usó nadie.</p>${mesa()}`;
+ return `<p class="sub" style="margin-top:0">En el taller 4 trabajamos con tarjetas creadas por mí a partir de mi trabajo previo haciendo etnografía digital. La etnografía digital es un método de investigación que implica explorar espacios digitales. En este caso, creé perfiles en cuatro redes sociales como si fuera un chico de 15 o 16 años. Estuve seis meses observando el contenido que me recomendaban las redes sociales y, a partir de ello, armé las ${TJ.length} tarjetas que puedes ver acá.</p>
+ <p class="sub">Durante el taller, la premisa con la que trabajaron los 8° básicos y 2° medios fue elegir una o más tarjetas que les evocaran sus experiencias con el mundo digital. Si no había ninguna que se ajustara, podían crear su propia tarjeta. Luego cada estudiante armó con ellas su propio mundo digital, usando otros materiales disponibles.</p>
+ <p class="sub">A continuación puedes ver todas las tarjetas y cuántas veces fueron escogidas. Si las pinchas, puedes acceder a las razones por las cuales las escogieron.</p>
+ <p class="note">Las más grandes son las que más se usaron. Las más chicas y pálidas no las usó nadie.</p>${mesa()}`;
 }
 function galeriaMundos(){
  const ms=MUNDOS.map((m,i)=>[m,i]).filter(([m])=>m.f.length);
