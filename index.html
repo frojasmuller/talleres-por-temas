@@ -324,7 +324,7 @@ const T=[
   objNota:'* Esta figura servía de mediación para acceder a las visiones de la adolescencia de les estudiantes sin que tuvieran que exponerse.',
   acts:['En grupos, creamos un/une adolescente sobre papel kraft. El grupo decidió su género, su nombre y su historia.','Escribimos su historia respondiendo preguntas: cómo se llama, quién es, qué le gusta, qué le importa, qué le molesta y a qué le teme.','Pegamos post-its de cuatro colores con lo que esperan de elle sus profes, su familia, sus pares y las redes sociales.'],
   secs:[['El kraft-scente','<p class="sub" style="margin-top:0">Aquí nació cada kraft-scente. Puedes verlo en el estado en que quedó al terminar esta sesión.</p><a class="btn" href="#kraft-isaac" data-s="2">Ver a Isaac en el T2</a>']]},
- {id:'t3',n:'Taller 3',t:'Cómo nos vinculamos y lo que sentimos',c:'Le dimos forma en alambre a lo que siente el kraft-scente y lo ayudamos a cuidarse.',
+ {id:'t3',n:'Taller 3',t:'Cómo nos expresamos y lo que sentimos',c:'Le dimos forma en alambre a lo que siente el kraft-scente y lo ayudamos a cuidarse.',
   obj:'Explorar las emociones que experimenta el kraft-scente y co-construir en grupos un gesto de cuidado material.',
   acts:['Empezamos mirando en silencio al kraft-scente con sus post-its, pensando cómo se siente.','Alambremociones: cada estudiante hizo con limpiapipas una emoción del kraft-scente, el grupo trató de adivinarla y la pegamos sobre el kraft.','Cada estudiante pensó qué necesita el kraft-scente para lidiar con lo que siente sin dañarse ni dañar a otros.','Los grupos intervinieron el kraft-scente para ayudarle a cuidarse.'],
   secs:['alambres',['Qué necesitaban los kraft-scentes','<p class="sub" style="margin-top:0">Lo que los grupos pensaron que su kraft-scente necesitaba para lidiar con lo que siente se va a sumar aquí más adelante.</p>']]},
@@ -1170,7 +1170,7 @@ KRAFTS.push({id:'kris',nombre:'Kris / Cristóbal Dreemurr',resumen:'El único hu
  pasos:{6:{foto:'krafts/kris.webp'}},
  como:['Todo el grupo juega el mismo videojuego, y de ahí sacaron a su adolescente. Mientras unos escribían la historia, otros dibujaban, y cuando juntaron las partes se dieron cuenta de que habían contado la historia del juego. Alguien preguntó si tenía que ser realista; como no era necesario, la dejaron así.','Cuando les preguntaron qué les gustaba del juego, hablaron de la aceptación: Kris es el único humano en un pueblo de monstruos.','Se entusiasmaron mucho con la goma eva. Uno de ellos sacó unas tijeras de punta fina para recortar piezas pequeñas, y así hicieron a Kris, a otros personajes del juego, una flor y un corazón. Al terminar, una integrante juntó el dibujo, la historia y los monitos para sacarles una foto, como si fuera para subirla a redes sociales.','En el T3 pusieron sus alambremociones. Mezclaron emociones muy positivas (felicidad, entusiasta, entretenido, pacífico) con miedo, soledad y asco. La valentía la armaron como un caballero con espada, y el asco, con tres limpiapipas de colores entrelazados, aunque no quedó pegado en el kraft. También le agregaron una amiga del juego, que es parte de lo que necesita, una cama, porque necesita dormir y descansar, y otros objetos del juego hechos en goma eva.']});
 const SOLO_EMO={abogacia:{nombre:'Sin nombre (abogacía)',emp:'El grupo la imaginó como una chica que merece libertad.'}};
-const NT={2:'Ser adolescente hoy',3:'Cómo nos vinculamos y lo que sentimos',4:'Pantallas, redes y vida',5:'El algoritmo y yo',6:'Cartas al futuro'};
+const NT={2:'Ser adolescente hoy',3:'Cómo nos expresamos y lo que sentimos',4:'Pantallas, redes y vida',5:'El algoritmo y yo',6:'Cartas al futuro'};
 function alamCard(a,i){const [c,d,l]=a;return `<figure class="alam" data-i="${i}"><svg viewBox="-10 0 120 150" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline class="hl" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="none"/></svg><figcaption>${l?esc(l):'&nbsp;'}</figcaption></figure>`}
 function alamGrupos(lista){
  const g=new Map();lista.filter(a=>a[2]).forEach(a=>{const k=a[2].trim().toLowerCase();if(!g.has(k))g.set(k,{l:a[2].trim(),xs:[]});g.get(k).xs.push(a)});
@@ -1326,7 +1326,7 @@ function landing(){
  <ol>
   <li><b>T1. Bienvenida al espacio:</b> acuerdos de convivencia y frascos con lo que les pesa o les importa.</li>
   <li><b>T2. Ser adolescente hoy:</b> cada grupo creó un personaje, el kraft-scente.</li>
-  <li><b>T3. Cómo nos vinculamos y lo que sentimos:</b> las emociones del kraft-scente y qué necesitaba para cuidarse.</li>
+  <li><b>T3. Cómo nos expresamos y lo que sentimos:</b> las emociones del kraft-scente y qué necesitaba para cuidarse.</li>
   <li><b>T4. Pantallas, redes y vida:</b> tarjetas para armar su propio mundo digital.</li>
   <li><b>T5. El algoritmo y yo:</b> las redes del kraft-scente y la pregunta de si el algoritmo nos conoce o nos construye.</li>
   <li><b>T6. Lo que queremos que sepan:</b> el futuro y pancartas para el mundo adulto.</li>
