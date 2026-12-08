@@ -388,7 +388,7 @@ function inicio(){
  <p class="note">Casi todo lo que puedes ver en esta página está recreado a partir de lo que estudiantes de 8° básico y 2° medio hicieron, para cuidar lo que produjeron y que nadie quede expuesto. En las fotos de los trabajos originales, me preocupé de tapar nombres, firmas, caras y cuentas.</p>
  <div class="cordel">${T.map((t,i)=>`<button class="colg" type="button" data-taller="${t.id}" aria-expanded="${tallerAbierto===t.id}"><span class="pin"></span><div class="tar" style="--r:${rot[i]}deg">${ic[t.id]}<b>${t.n}</b><span><strong>${t.t}.</strong> ${t.c}</span></div></button>`).join('')}</div>
  <div id="panelT" aria-live="polite">${panelTaller()}</div>
- <section class="band" style="margin-top:40px;padding-top:28px"><h2>Lo que salió, por temas</h2><div class="galeria">
+ <section class="band" style="margin-top:40px;padding-top:28px"><h2>Temas centrales</h2><div class="galeria">
  ${EJES.map(([id,n,d,c])=>`<a class="gcard" href="#${id}" style="background:${c}"><b>${n}</b><span>${d}</span></a>`).join('')}</div></section>`;
 }
 function cab(id){const e=EJES.find(x=>x[0]===id);return `<h1>${e[1]}</h1><p class="sub">${e[5]||e[2]}</p>${e[5]?'':`<p class="note">Sale de ${e[4].map(t=>T.find(x=>x.id===t).n.replace('Taller ','T')).join(', ')}.</p>`}`}
