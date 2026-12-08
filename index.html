@@ -414,7 +414,7 @@ const EJES=[
 const SALE={t1:['emociones','mundo-adulto'],t2:['adolescencia'],t3:['emociones','adolescencia'],t4:['mundos-digitales','mundo-adulto'],t5:['mundos-digitales','adolescencia'],t6:['futuros','mundo-adulto','adolescencia']};
 let tallerAbierto=null,irEmp=null;
 function nav(cur){
- const it=[['inicio','Inicio'],...EJES.map(e=>[e[0],e[1]]),['sobre','Sobre el proyecto']];
+ const it=[['sobre','Sobre el proyecto'],...EJES.map(e=>[e[0],e[1]]),['talleres','Talleres']];
  document.getElementById('nav').innerHTML=it.map(([h,l])=>`<a href="#${h}"${h===cur?' aria-current="page"':''}>${l}</a>`).join('');
 }
 function panelTaller(){
@@ -426,7 +426,7 @@ function panelTaller(){
  <p style="margin:18px 0 6px;font-weight:600">Lo que salió de este taller está en:</p><div>${SALE[t.id].map(id=>{const e=EJES.find(x=>x[0]===id);return `<a class="btn sec" href="#${id}">${e[1]}</a>`}).join('')}</div></div>`;
 }
 function inicio(){
- return `<h1>Lo que hicimos en los talleres</h1>
+ return `<h1>Talleres</h1>
  <p class="sub">En el marco de mi investigación doctoral, realicé ciclos de 6 talleres con 7 cursos, dos 8° básicos y cinco 2° medios. Diseñé los talleres para que siguieran una progresión, pero cada uno tenía sus propios objetivos.</p>
  <p class="note">Casi todo lo que puedes ver en esta página está recreado a partir de lo que estudiantes de 8° básico y 2° medio hicieron, para cuidar lo que produjeron y que nadie quede expuesto. En las fotos de los trabajos originales, me preocupé de tapar nombres, firmas, caras y cuentas.</p>
  <div class="cordel">${T.map((t,i)=>`<button class="colg" type="button" data-taller="${t.id}" aria-expanded="${tallerAbierto===t.id}"><span class="pin"></span><div class="tar" style="--r:${rot[i]}deg">${ic[t.id]}<b>${t.n}</b><span><strong>${t.t}${/[?!.]$/.test(t.t)?'':'.'}</strong> ${t.c}</span></div></button>`).join('')}</div>
@@ -1370,7 +1370,6 @@ function yaVio(){if(vistoMem)return true;try{return !!LS&&LS.getItem(VISTO)==='1
 let despuesLanding='inicio';
 function landing(){
  return `<article class="landing">
- <p class="eyebrow">Antes de entrar</p>
  <h1>Lo que hicimos en los talleres</h1>
  <p class="sub">Esta página reúne lo que salió de seis talleres que hice durante 2026 en un liceo público de Santiago, con cursos de 8° básico y 2° medio. Es una devolución: quiero que quienes participaron, sus profesores y sus familias puedan ver lo que se produjo y cómo lo estoy leyendo.</p>
 
@@ -1395,16 +1394,16 @@ function landing(){
 
  <h2>Cómo se ordena esta página</h2>
  <ul>
-  <li><b>Inicio:</b> los seis talleres colgados de un cordel. Al tocar uno, se ve qué hicimos y en qué temas quedó lo que salió.</li>
   <li><b>Cinco temas:</b> Adolescencia, Emociones y bienestar, Mundos digitales, Futuros y Adultos. Cada tema junta lo que salió de distintos talleres.</li>
   <li><b>Pestañas:</b> dentro de cada tema hay pestañas, una por actividad o tipo de material. Al final de cada pestaña hay un enlace a la siguiente.</li>
   <li><b>Los kraft-scentes:</b> cada personaje tiene su propia página, con lo que le fue pasando de taller en taller.</li>
+  <li><b>Talleres:</b> la última pestaña muestra los seis talleres colgados de un cordel. Al tocar uno, se ve qué hicimos y en qué temas quedó lo que salió.</li>
  </ul>
 
  <h2>Cómo cuidamos lo que se muestra</h2>
  <p>No aparecen nombres, cursos ni nada que identifique al liceo. Tapamos o difuminamos nombres, firmas, caras y cuentas de redes sociales. Mucho de lo que se ve está transcrito o recreado, en vez de mostrar la letra de quien lo hizo. Algunos trabajos no se publican, por cuidado de quienes los hicieron o de otras personas.</p>
 
- <a class="btn entrar" href="#${despuesLanding==='sobre'?'inicio':despuesLanding}" data-entrar>Entrar a la página</a>
+ <a class="btn entrar" href="#adolescencia">Ver los temas</a>
  </article>`;
 }
 function subtabs(base,sub,foco){
@@ -1429,8 +1428,7 @@ function subNext(base,act,secs){
 }
 let baseAnterior=null;
 function render(){
- const full=(location.hash||'#inicio').slice(1);const [h,sub]=full.split('/');const v=document.getElementById('vista');
- if(h!=='sobre'&&!yaVio()){despuesLanding=full||'inicio';history.replaceState(null,'','#sobre');v.innerHTML=landing();nav('sobre');baseAnterior='sobre';window.scrollTo(0,0);return}
+ const full=(location.hash||'#sobre').slice(1);const [h,sub]=full.split('/');const v=document.getElementById('vista');
  const misma=baseAnterior===h&&sub!==undefined;baseAnterior=h;
  const KN=KRAFTS.find(k=>'kraft-'+k.id===h);
  if(h==='sobre'){v.innerHTML=landing();nav('sobre')}
@@ -1441,7 +1439,8 @@ function render(){
   if(foco){foco.open=true;setTimeout(()=>foco.scrollIntoView({block:'center'}),60);return}
   if(misma&&bar){bar.scrollIntoView({block:'start'});return}
  }
- else{v.innerHTML=inicio();nav('inicio')}
+ else if(h==='talleres'||h==='inicio'){v.innerHTML=inicio();nav('talleres')}
+ else{v.innerHTML=landing();nav('sobre')}
  window.scrollTo(0,0);
 }
 
