@@ -316,6 +316,7 @@ const ic={
 };
 const T=[
  {id:'t1',n:'Taller 1',t:'Bienvenida al espacio',c:'Nos conocimos, armamos el espacio y acordamos cómo cuidarnos.',
+  obj:'Establecer un espacio seguro de encuentro, co-construir normas de convivencia y conocernos como grupo.',
   acts:['Cada une decoró un perrito de ropa con su nombre y se presentó al curso.','El curso decidió cómo quería ordenar la sala.','Escribimos acuerdos en platos rojos (NO QUIERO que en este espacio…) y verdes (SÍ QUIERO que este espacio sea…) y los colgamos.','Dejamos un buzón seguro para preguntas o mensajes, con nombre o sin nombre.','Frascos-mochila: cada mesa decoró su frasco, y cada une escribió en papelitos, sin nombre, lo que le pesa, le importa o quisiera que los adultos entendieran, y los guardó en el frasco.','Cerramos con una palabra cada une y ordenamos la sala entre todes.'],
   secs:['perritos','platos',['Los frascos-mochila',`<p class="sub" style="margin-top:0">Cada mesa decoró su frasco y guardó ahí sus papelitos. En la repisa los textos están reescritos para que nadie pueda reconocerse por su letra.</p><a class="btn" href="${FRASCOS}">Ver la repisa de frascos</a>`]]},
  {id:'t2',n:'Taller 2',t:'Ser adolescente hoy',c:'Creamos un adolescente de hoy en papel kraft: el kraft-scente.',
@@ -374,6 +375,7 @@ function nav(cur){
 function panelTaller(){
  const t=T.find(x=>x.id===tallerAbierto);if(!t)return '';
  return `<div class="caja panelT"><button class="cerrar" type="button" aria-label="Cerrar">×</button><p class="note" style="margin:0">${t.n}</p><h2>${t.t}</h2><p class="sub" style="margin-top:0">${t.c}</p>
+ ${t.obj?`<h3 style="margin:18px 0 0;font-size:17px">Objetivo</h3><p style="margin:6px 0 0">${t.obj}</p>`:''}
  <h3 style="margin:18px 0 0;font-size:17px">Qué hicimos</h3><ol>${t.acts.map(a=>`<li>${a}</li>`).join('')}</ol>
  ${t.id==='t1'?perritos():''}
  <p style="margin:18px 0 6px;font-weight:600">Lo que salió de este taller está en:</p><div>${SALE[t.id].map(id=>{const e=EJES.find(x=>x[0]===id);return `<a class="btn sec" href="#${id}">${e[1]}</a>`}).join('')}</div></div>`;
@@ -849,6 +851,7 @@ function taller(t){
  const secs=t.secs.map(x=>x==='perritos'?perritos():x==='platos'?platos():x==='alambres'?sec(['Las alambremociones','<p class="sub" style="margin-top:0">Cada une tomó un limpiapipas y le dio la forma de una emoción del kraft-scente. Aquí están las de todos los grupos, una tras otra.</p>'+alamGrupos(Object.values(ALAMBRES).flat())]):sec(x)).join('');
  return `<div style="max-width:760px"><div style="width:72px">${ic[t.id]}</div>
  <p class="note" style="margin:6px 0 4px">${t.n}</p><h1>${t.t}</h1><p class="sub">${t.c}</p>
+ ${t.obj?`<h3 style="margin:24px 0 0;font-size:17px">Objetivo</h3><p style="margin:6px 0 0">${t.obj}</p>`:''}
  <h3 style="margin:24px 0 0;font-size:17px">Qué hicimos</h3><ol>${t.acts.map(a=>`<li>${a}</li>`).join('')}</ol></div>
  ${secs}
  <div style="margin-top:36px">${prev?`<a class="btn sec" href="#${prev.id}">← ${prev.n}</a>`:''}${next?`<a class="btn sec" href="#${next.id}">${next.n} →</a>`:''}</div>`;
