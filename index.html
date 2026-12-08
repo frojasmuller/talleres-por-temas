@@ -266,7 +266,30 @@ section.band[hidden]{display:none}
 .landing ol,.landing ul{margin:0 0 12px;padding-left:22px}.landing li{margin-bottom:6px}
 .landing .entrar{margin-top:28px}
 .landing .eyebrow{font:700 13px "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.volver{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:none;margin-bottom:6px}.volver:hover{text-decoration:underline}</style>
+.volver{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:none;margin-bottom:6px}.volver:hover{text-decoration:underline}/* Futuros: frascos */
+.futNivel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px;font:600 14px "DM Sans",sans-serif;color:var(--muted)}
+.futNivel button{font:600 14px "DM Sans",sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+.futNivel button[aria-pressed=true]{background:var(--c5);border-color:var(--c5);color:#fff}
+.futRepisa{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px;margin-top:20px;padding:18px 14px 26px;border-bottom:12px solid light-dark(#BEC1E3,#3A3660);border-radius:4px}
+.futFrasco{background:none;border:0;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);border-radius:10px}
+.futFrasco svg{width:100px;height:auto;transition:transform .25s}
+.futFrasco:hover svg,.futFrasco[aria-expanded=true] svg{transform:translateY(-6px) rotate(-3deg)}
+.futFrasco span{font:700 15px/1.25 "DM Sans",sans-serif;text-align:center}
+.futFrasco[aria-expanded=true] span{color:light-dark(var(--c5),#CDBDF0);text-decoration:underline;text-underline-offset:4px}
+.futPanel{margin-top:26px;padding:24px clamp(16px,3vw,30px);background:light-dark(#fff,#29253D);border:1px solid var(--line);border-radius:12px}
+.futH{font:600 30px/1.1 "Crimson Pro",serif;margin:0 0 16px}
+.futPapeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;align-items:start}
+.futP{margin:0;padding:16px 18px;border-radius:3px;box-shadow:0 6px 14px -10px rgba(43,39,72,.6);animation:futSale .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--d)}
+.futEq{grid-column:1/-1;background:light-dark(#F3F6F7,#211E33);border-left:5px solid var(--c4)}
+.futT{font:400 17px/1.55 "DM Sans",sans-serif;margin:0 0 8px}
+.futNv{font:700 12px/1 "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.futQ{background:var(--bg);color:var(--paper-ink);font:400 21px/1.3 "Patrick Hand",cursive;transform:rotate(var(--r))}
+.futCerrar{margin-top:20px;font:600 14px "DM Sans",sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+@keyframes futSale{from{opacity:0;transform:translateY(60px) rotate(0) scale(.85)}to{opacity:1}}
+.futQ{animation-name:futSaleQ}
+@keyframes futSaleQ{from{opacity:0;transform:translateY(60px) rotate(0) scale(.85)}to{opacity:1;transform:rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.futP,.futQ{animation:none}.futFrasco svg{transition:none}}
+</style>
 </head>
 <body>
 <a class="salto" href="#vista">Saltar al contenido</a>
@@ -309,7 +332,7 @@ const T=[
   secs:[['Las redes de los kraft-scentes','<p class="sub" style="margin-top:0">Las redes que armaron los grupos se van a sumar aquí más adelante.</p><a class="btn" href="#kraft-isaac" data-s="5">Ver a Isaac en el T5</a>'],['El frasco del algoritmo','<p class="sub" style="margin-top:0">Los papelitos sobre el algoritmo propio se van a sumar aquí más adelante.</p>']]},
  {id:'t6',n:'Taller 6',t:'Cartas al futuro',c:'Miramos todo lo que construimos y nos imaginamos a los 30 años.',
   acts:['Recorrimos todos los kraft-scentes del curso, con todo lo que les fuimos agregando.','Cada une se imaginó a los 30 años, se hizo una pregunta y se mandó un mensaje desde el futuro. Lo escribimos en papel lustre y lo guardamos en frascos anónimos.','En grupos hicimos una pancarta. Cada grupo eligió a quién hablarle: a los adultos de su vida o a los diputados y senadores que discuten una ley para restringir las redes sociales a menores de edad.','Cerramos el ciclo con una palabra, y cada une decidió si se llevaba su perrito.'],
-  secs:[['Mensajes al futuro','<p class="sub" style="margin-top:0">Los mensajes en papel lustre se van a sumar aquí más adelante.</p>'],['Las pancartas','<p class="sub" style="margin-top:0">Las pancartas se van a sumar aquí más adelante, en dos grupos: las que les hablan a los adultos de su vida y las que les hablan a quienes discuten la ley. El grupo de Isaac dedicó esta sesión a terminarlo en vez de hacer la pancarta.</p><a class="btn" href="#kraft-isaac" data-s="6">Ver a Isaac terminado</a>']]}
+  secs:[['Mensajes al futuro','<p class="sub" style="margin-top:0">Los mensajes en papel lustre de los siete cursos están ordenados en frascos por tema.</p><a class="btn" href="#futuros">Abrir los frascos</a>'],['Las pancartas','<p class="sub" style="margin-top:0">Las pancartas están en Mensajes al mundo adulto, separadas en tres grupos: las que les hablan a los adultos de su vida, las que les hablan a quienes discuten la ley y las que le hablan al mundo. El grupo de Isaac dedicó esta sesión a terminarlo en vez de hacer la pancarta.</p><a class="btn" href="#kraft-isaac" data-s="6">Ver a Isaac terminado</a> <a class="btn" href="#mundo-adulto">Ver las pancartas</a>']]}
 ];
 const rot=[-2.5,1.8,-1.2,2.4,-1.8,1.4];
 
@@ -367,11 +390,69 @@ function inicio(){
 function cab(id){const e=EJES.find(x=>x[0]===id);return `<h1>${e[1]}</h1><p class="sub">${e[2]}</p><p class="note">Sale de ${e[4].map(t=>T.find(x=>x.id===t).n.replace('Taller ','T')).join(', ')}.</p>`}
 const S=([h,b])=>`<section class="band" style="margin-top:36px;padding-top:26px"><h2>${h}</h2>${b}</section>`;
 const PEND=t=>`<p class="sub" style="margin-top:0">${t}</p><p class="note">Por agregar.</p>`;
+/* ---------- Futuros: frascos de mensajes al futuro (T6) ---------- */
+const FUT_NIVEL={v:'8'};
+const FUT=[
+ ['hacer','Qué voy a hacer','#8FD5B7',{
+  '8':'Casi todos se imaginan estudiando o trabajando (o las dos cosas a la vez) a los 25 o 30 años. Aparecen carreras de la salud, el derecho, la cocina, el arte y el diseño, y también trabajos tranquilos, sin nada extraordinario. Varios quieren trabajar en lo que les gusta. Otros todavía no saben en qué.',
+  '2':'El estudio llega con fechas y obstáculos: la PAES, la universidad, un magíster, el estrés de estudiar. Se repiten las profesiones de cuidado y de justicia, y aparecen la cocina, la ingeniería, la música y el deporte profesional. Algunos buscan un trabajo estable. Otras todavía no se ven trabajando.'},
+  ['Trabajando en algo que me guste y con un entorno cómodo.','Aún no me veo trabajando...','¿Trabajarás en lo que te gusta?']],
+ ['con-quien','Con quién voy a estar','#7ACBD0',{
+  '8':'La pareja aparece como deseo y como pregunta. Junto a ella están los hijos, la familia que acompaña y las casas compartidas con amigas. Los gatos y los perros aparecen en casi todos los futuros.',
+  '2':'La pareja se nombra de muchas formas: novio, polola, esposo, compañero o compañera. Crecen las preguntas por si los vínculos se mantienen: hermanos, amistades de la infancia. Algunos se imaginan ayudando económicamente a sus papás.'},
+  ['¿Lograste tener una relación estable con mucho amor?','Una pareja donde ambos nos apoyemos y cuidemos.','¿Sigo siendo cercana a mis hermanas?']],
+ ['irme','Irme','#B1CAE3',{
+  '8':'Irse aparece como un proyecto de futuro bien planificado: ahorrar, arrendar un departamento propio, salir del país, viajar por el mundo. También aparece el anhelo de una casa con jardín o en la playa.',
+  '2':'Se suman otros países y otras culturas, y también la posibilidad de quedarse un tiempo en la casa de los papás. Irse, a veces, es tener un lugar propio.'},
+  ['Un comienzo nuevo en un departamento barato.','¿Te fuiste a otro país?']],
+ ['como-voy-a-ser','Cómo voy a ser','#C3C6E8',{
+  '8':'Se imaginan más maduros y más fuertes. Muchos se proponen aprender a decir lo que sienten y a no dejarse pasar a llevar. Lo que quieren conservar es el humor, el cariño, el estilo y sus ideas.',
+  '2':'Varios imaginan una persona más realizada, con más confianza, que sabe expresarse, poner límites y manejar el enojo. Cambia el cuerpo (más altura, el pelo, los piercings, la barba), pero no la forma de querer a las personas, la fe, las ideas y el amor por la música. Algunos se imaginan cansados.'},
+  ['Sabría controlar y decir lo que siento.','Ya no aguanto cosas que no debería.','Cambié la manera en que me afectan las cosas.','No ha cambiado mi forma de querer a las personas.']],
+ ['feliz','¿Seré feliz?','#D3C7E6',{
+  '8':'Es la pregunta que más se repite. A veces viene sola y otras acompañada de si lograron la vida que soñaban.',
+  '2':'A la pregunta por la felicidad y los sueños se suma el orgullo: estar orgullosas de quienes son, que la familia esté orgullosa.',
+  'ambos':'En ambos niveles, algunos papelitos hablan de tristeza, de soledad o de cansancio.'},
+  ['¿Eres feliz?','¿Obtuviste la vida que soñabas?','¿Logramos hacer un futuro que nos hiciera felices?','¿Estoy orgullosa de quien soy?']],
+ ['no-te-rindas','No te rindas, sé tú mismo','#8FD5B7',{
+  'todos':'Cuando el yo de 30 les habla, casi siempre les da ánimo. Les dice que no se rindan, que vivan su vida, que no se comparen, que no se dejen llevar por los demás y que no carguen solos con todo. Algunos le escribieron también a la adolescente o al adolescente que inventaron en los talleres.'},
+  ['Tranquila, no todo el peso va en tus manos.','No mientas para encajar.','Vive tu vida.','Yo sé que vas a salir adelante, tú puedes.']],
+ ['plata','Plata y éxito','#7ACBD0',{
+  '8':'La plata aparece como tranquilidad: ahorrar, tener una casa, que no falte nada.',
+  '2':'Aparecen los millonarios, la fama, los contratos deportivos, la disciplina y el gimnasio. También aparece lo contrario: el sueldo mínimo y seguir en la casa de los papás.'},
+  ['Cambié económicamente y sigo siendo humilde.','¿Seguimos yendo al gym casi todos los días?','En la casa de mis papás con el sueldo mínimo, seré más maduro.']],
+ ['en-broma','En broma','#B1CAE3',{
+  'todos':'El humor también es una forma de imaginarse el futuro, y no siempre supone no tomárselo en serio. A veces es la manera más fácil de decir algo.'},
+  ['Me veo en flop.','¿Estás con 100% de batería?','Que me dé plata, porque por la inflación 100.000 en el futuro será menos que hoy.','¿Ganó Alianza?','¿Los memes dejaron de estar hechos con IA?']]
+];
+const FUT_COLS=['#E4F5EE','#E1F3F4','#E3ECF5','#E4E5F2','#ECE6F3'];
+function frascoSVG(c){return `<svg viewBox="0 0 120 150" aria-hidden="true" focusable="false"><rect x="34" y="6" width="52" height="16" rx="3" fill="#2B2748"/><rect x="34" y="18" width="52" height="4" fill="#4a4568"/><path d="M38 24h44v8c14 4 22 14 22 28v64c0 12-8 20-20 20H36c-12 0-20-8-20-20V60c0-14 8-24 22-28z" fill="rgba(255,255,255,.55)" stroke="#8C92C4" stroke-width="2.5"/><g transform="translate(0,6)"><rect x="30" y="98" width="30" height="20" rx="2" fill="${c}" transform="rotate(-12 45 108)"/><rect x="54" y="92" width="32" height="20" rx="2" fill="#fff" stroke="${c}" stroke-width="2" transform="rotate(9 70 102)"/><rect x="40" y="112" width="40" height="18" rx="2" fill="${c}" opacity=".75" transform="rotate(4 60 121)"/></g><path d="M26 64c0-10 4-16 12-20" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/></svg>`}
+function futPanel(i){const f=FUT[i],tx=f[3],n=FUT_NIVEL.v;let cuerpo;
+ if(tx.todos)cuerpo=`<p class="futT">${tx.todos}</p><p class="futNv">Sin separar por nivel.</p>`;
+ else cuerpo=`<p class="futNv">${n==='8'?'8° básico':'2° medio'}</p><p class="futT">${tx[n]}</p>${tx.ambos?`<p class="futT">${tx.ambos}</p>`:''}`;
+ return `<h3 class="futH" id="futH">${f[1]}</h3><div class="futPapeles"><div class="futP futEq" style="--d:0s">${cuerpo}</div>${f[4].map((q,k)=>`<p class="futP futQ" style="--d:${.12*(k+1)}s;--bg:${FUT_COLS[(i+k)%FUT_COLS.length]};--r:${[-2,1.5,-1,2,-1.5][k%5]}deg">“${q}”</p>`).join('')}</div><button type="button" class="futCerrar" data-futcerrar>Guardar los papeles</button>`}
+function futuros(){return `<p class="sub" style="margin-top:0">En el T6, cada une se imaginó a los 30 años (o a los 25, si 30 quedaba muy lejos), se hizo una pregunta y se mandó un mensaje desde ese futuro. Todo eso quedó en papelitos anónimos dentro de un frasco. Juntamos los papelitos de los siete cursos y los ordenamos en frascos por tema. Toca uno para sacar sus papeles.</p>
+<p class="note">Escribimos el texto de cada frasco a partir de todos los papelitos. Las frases entre comillas son de las y los estudiantes, tal como las escribieron. Cambiamos detalles como carreras o lugares para resguardar el anonimato.</p>
+<div class="futNivel" role="group" aria-label="Nivel"><span>Ver lo que escribieron en</span><button type="button" data-futnivel="8" aria-pressed="${FUT_NIVEL.v==='8'}">8° básico</button><button type="button" data-futnivel="2" aria-pressed="${FUT_NIVEL.v==='2'}">2° medio</button></div>
+<div class="futRepisa">${FUT.map((f,i)=>`<button type="button" class="futFrasco" data-fut="${i}" aria-expanded="false" aria-controls="futPanel">${frascoSVG(f[2])}<span>${f[1]}</span></button>`).join('')}</div>
+<div id="futPanel" class="futPanel" role="region" aria-labelledby="futH" hidden></div>`}
+let futAbierto=-1;
+document.addEventListener('click',e=>{
+ const nv=e.target.closest('[data-futnivel]');
+ if(nv){FUT_NIVEL.v=nv.dataset.futnivel;document.querySelectorAll('[data-futnivel]').forEach(b=>b.setAttribute('aria-pressed',b===nv));if(futAbierto>=0){const p=document.getElementById('futPanel');p.innerHTML=futPanel(futAbierto)}return}
+ const c=e.target.closest('[data-futcerrar]');
+ if(c){const p=document.getElementById('futPanel');p.hidden=true;p.innerHTML='';const b=document.querySelector(`[data-fut="${futAbierto}"]`);document.querySelectorAll('[data-fut]').forEach(x=>x.setAttribute('aria-expanded','false'));futAbierto=-1;if(b)b.focus();return}
+ const f=e.target.closest('[data-fut]');if(!f)return;
+ const i=+f.dataset.fut,p=document.getElementById('futPanel');
+ document.querySelectorAll('[data-fut]').forEach(x=>x.setAttribute('aria-expanded',String(x===f&&futAbierto!==i)));
+ if(futAbierto===i){p.hidden=true;p.innerHTML='';futAbierto=-1;return}
+ futAbierto=i;p.innerHTML=futPanel(i);p.hidden=false;p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+});
 function ejeVista(id){
  if(id==='adolescencia')return cab(id)+S(['Los kraft-scentes',`<p class="sub" style="margin-top:0">En el T2 cada grupo creó un adolescente sobre papel kraft y le fue agregando capas en los talleres siguientes. Toca uno para ver su historia.</p><div class="galeria" style="margin-top:16px">${KRAFTS.map(k=>`<a class="gcard" href="#kraft-${k.id}"><b>${esc(k.nombre)}</b><span>${esc(k.resumen)}</span></a>`).join('')}<div class="gcard vacia">Más kraft-scentes por venir</div></div>`])+S(['Cómo ven la adolescencia',PEND('Lo que contaron en las entrevistas sobre ser adolescente hoy.')]);
  if(id==='emociones')return cab(id)+platos()+S(['Lo que les pesa: los frascos-mochila',`<p class="sub" style="margin-top:0">En el T1, cada mesa decoró un frasco y cada une escribió en papelitos, sin nombre, lo que le pesa o le importa.</p><a class="btn" href="${FRASCOS}">Ver la repisa de frascos</a>`])+S(['Empatizando con los kraft-scentes','<p class="sub" style="margin-top:0">Al empezar el T3, cada une miró en silencio a su kraft-scente y escribió cómo creía que se sentía. Esto es lo que dijeron, juntando lo que escribió cada grupo.</p>'+empatia()])+S(['Las alambremociones','<p class="sub" style="margin-top:0">Después, cada une le dio forma con un limpiapipas a una emoción de su kraft-scente.</p>'+alamGrupos(Object.values(ALAMBRES).flat())])+S(['Qué necesitaban los kraft-scentes','<p class="sub" style="margin-top:0">Al final del T3, los grupos pensaron qué necesitaba su kraft-scente para lidiar con lo que siente sin dañarse ni dañar a otros, y lo escribieron o se lo agregaron al kraft. Juntamos lo que se parecía: mientras más grande el círculo, más veces apareció.</p>'+necesidades()]);
  if(id==='mundos-digitales')return cab(id)+S(['Las tarjetas',seccionTarjetas()])+S(['Los mundos digitales',galeriaMundos()])+S(['Lo que vimos en sus redes',hallazgos()])+S(['El algoritmo y yo',algoritmo()]);
- if(id==='futuros')return cab(id)+S(['A los 30 años',PEND('En el T6, cada une se imaginó a los 30 años, se hizo una pregunta y se mandó un mensaje desde el futuro.')]);
+ if(id==='futuros')return cab(id)+S(['Mensajes a los 30 años',futuros()]);
  if(id==='mundo-adulto'){const iv=CITAS.isaac[2];return cab(id)+S(['Lo que creen que piensan los adultos de su mundo digital',creenAdultos()])+S(['Pancartas a los adultos de su vida',pancartas(1)])+S(['Pancartas a diputados y senadores',pancartas(0)])+S(['Pancartas al mundo',pancartas(2)])+S(['Lo que fueron diciendo en el camino',`<div class="voces"><blockquote>“${esc(iv)}”</blockquote><p class="note" style="margin:-4px 0 0">De una entrevista sobre el kraft-scente Isaac.</p></div>`])+S(['Un regalo',`<div class="regalo"><figure><img loading="lazy" decoding="async" src="deco/regalo.webp" alt="Pintura abstracta en colores vivos: rosado, azul, amarillo, verde y naranjo."></figure><div><p>Un grupo, en vez de la pancarta, pintó esto y nos lo regaló.</p><blockquote>“Usted puede verlo de diferentes maneras: un arte abstracto o los órganos del cuerpo.”</blockquote></div></div>`]);}
  return inicio();
 }
