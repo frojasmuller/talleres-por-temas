@@ -430,9 +430,7 @@ function inicio(){
  <p class="sub">En el marco de mi investigación doctoral, realicé ciclos de 6 talleres con 7 cursos, dos 8° básicos y cinco 2° medios. Diseñé los talleres para que siguieran una progresión, pero cada uno tenía sus propios objetivos.</p>
  <p class="note">Casi todo lo que puedes ver en esta página está recreado a partir de lo que estudiantes de 8° básico y 2° medio hicieron, para cuidar lo que produjeron y que nadie quede expuesto. En las fotos de los trabajos originales, me preocupé de tapar nombres, firmas, caras y cuentas.</p>
  <div class="cordel">${T.map((t,i)=>`<button class="colg" type="button" data-taller="${t.id}" aria-expanded="${tallerAbierto===t.id}"><span class="pin"></span><div class="tar" style="--r:${rot[i]}deg">${ic[t.id]}<b>${t.n}</b><span><strong>${t.t}${/[?!.]$/.test(t.t)?'':'.'}</strong> ${t.c}</span></div></button>`).join('')}</div>
- <div id="panelT" aria-live="polite">${panelTaller()}</div>
- <section class="band" style="margin-top:40px;padding-top:28px"><h2>Temas centrales</h2><div class="galeria">
- ${EJES.map(([id,n,d,c])=>`<a class="gcard" href="#${id}" style="background:${c}"><b>${n}</b><span>${d}</span></a>`).join('')}</div></section>`;
+ <div id="panelT" aria-live="polite">${panelTaller()}</div>`;
 }
 function cab(id){const e=EJES.find(x=>x[0]===id);return `<h1>${e[1]}</h1><p class="sub">${e[5]||e[2]}</p>${e[5]?'':`<p class="note">Sale de ${e[4].map(t=>T.find(x=>x.id===t).n.replace('Taller ','T')).join(', ')}.</p>`}`}
 const S=([h,b])=>`<section class="band" style="margin-top:36px;padding-top:26px"><h2>${h}</h2>${b}</section>`;
@@ -885,7 +883,7 @@ function platoDet(){
 }
 
 function perritos(){
- const P=[['p1',-6],['p2',4],['p5',-3],['p4',5],['p6',-2]];
+ const P=[['p1',-6],['p7',3],['p2',4],['p9',-4],['p5',-3],['p8',2],['p4',5],['p10',-5],['p6',-2]];
  return `<section class="band" style="margin-top:40px;padding-top:28px"><h2>Los perritos</h2>
  <p class="sub" style="margin-top:0">Cada estudiante decoró un perrito de ropa para presentarse. Los guardábamos en una caja por curso y los sacábamos al empezar cada taller. Al finalizar el ciclo de talleres, cada estudiante decidió si se lo llevaba o lo dejaba de recuerdo para la investigación.</p>
  <div class="tendedero">${P.map(([f,r])=>`<figure style="--r:${r}deg"><span class="pin2"></span><img src="perritos/${f}.webp" alt="Perrito de ropa decorado" loading="lazy" decoding="async"></figure>`).join('')}</div>
