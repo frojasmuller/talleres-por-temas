@@ -422,7 +422,7 @@ function panelTaller(){
  return `<div class="caja panelT"><button class="cerrar" type="button" aria-label="Cerrar">×</button><p class="note" style="margin:0">${t.n}</p><h2>${t.t}</h2><p class="sub" style="margin-top:0">${t.c}</p>
  ${t.obj?`<h3 style="margin:18px 0 0;font-size:17px">Objetivo</h3><p style="margin:6px 0 0">${t.obj}</p>${t.objNota?`<p class="note" style="margin:6px 0 0">${t.objNota}</p>`:''}`:''}
  <h3 style="margin:18px 0 0;font-size:17px">Qué hicimos</h3><ol>${t.acts.map(a=>`<li>${a}</li>`).join('')}</ol>
- ${t.id==='t1'?perritos():''}
+ ${t.id==='t1'?perritos()+platos():''}
  <p style="margin:18px 0 6px;font-weight:600">Lo que salió de este taller está en:</p><div>${SALE[t.id].map(id=>{const e=EJES.find(x=>x[0]===id);return `<a class="btn sec" href="#${id}">${e[1]}</a>`}).join('')}</div></div>`;
 }
 function inicio(){
